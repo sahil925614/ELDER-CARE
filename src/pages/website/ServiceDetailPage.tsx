@@ -34,9 +34,9 @@ function duration(minutes: number | null) {
 }
 
 const steps = [
-  { title: 'Tell us what is needed', text: 'Share a few details about your loved one and what support would help.' },
-  { title: 'We arrange the care', text: 'Our care team confirms the service, the timing, and the right professional.' },
-  { title: 'Care at home, followed up', text: 'The visit takes place, and you are kept informed afterwards.' },
+  { title: 'Send a request', text: 'From your dashboard, tell us what your loved one needs. A care plan is required.' },
+  { title: 'We confirm the fee', text: 'Our care team reviews your request, confirms the fee and sends you an invoice to approve and pay.' },
+  { title: 'Care at home, followed up', text: 'Once you pay, we arrange the visit and keep you informed afterwards.' },
 ];
 
 export function ServiceDetailPage() {
@@ -69,13 +69,13 @@ export function ServiceDetailPage() {
   }
 
   const Icon = serviceIcons[service.icon] ?? HeartHandshake;
-  const enquiry = '/enquiry?interest=' + encodeURIComponent(service.name);
+  const requestLink = '/customer/add-ons?service=' + service.id;
   const length = duration(service.duration_minutes);
   const facts = [
     { icon: Clock3, label: 'Typical visit', value: length },
     { icon: CalendarCheck, label: 'How it is arranged', value: service.requires_appointment ? 'By appointment, at a time that suits you' : 'Arranged by our care team' },
     { icon: UserRoundCheck, label: 'Who provides it', value: service.requires_provider ? 'A verified care professional is assigned' : null },
-    { icon: ShieldCheck, label: 'Price', value: service.price ? service.price.label + (service.price.type ? ' ' + service.price.type.replace(/_/g, ' ') : '') : 'Included in our plans, or confirmed for your needs' },
+    { icon: ShieldCheck, label: 'Price', value: 'The fee is confirmed by our team for your request. You pay only after approval.' },
   ].filter((fact): fact is { icon: typeof Clock3; label: string; value: string } => Boolean(fact.value));
 
   return (
@@ -88,8 +88,8 @@ export function ServiceDetailPage() {
         title={service.name}
         text={service.text}
       >
-        <Link to={enquiry} className="button-primary">
-          Enquire about this service <ArrowUpRight size={18} />
+        <Link to={requestLink} className="button-primary">
+          Request this service <ArrowUpRight size={18} />
         </Link>
         <Link to="/plans" className="button-outline">View care plans</Link>
       </PageHero>
@@ -137,9 +137,10 @@ export function ServiceDetailPage() {
                   </div>
                 ))}
               </dl>
-              <Link to={enquiry} className="button-primary w-full justify-center">
-                Enquire now <ArrowUpRight size={17} />
+              <Link to={requestLink} className="button-primary w-full justify-center">
+                Request this service <ArrowUpRight size={17} />
               </Link>
+              <p className="mt-3 text-xs leading-5 text-slate-500">Available with an active care plan.</p>
               <Link to="/contact" className="service-detail__link"><MessageCircle size={16} aria-hidden="true" /> Talk to our care team</Link>
             </div>
           </aside>

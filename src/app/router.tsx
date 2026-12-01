@@ -11,7 +11,7 @@ import { AppointmentsPage } from '@/pages/customer/AppointmentsPage'
 import { PaymentsPage } from '@/pages/customer/PaymentsPage'
 import { NotificationsPage } from '@/pages/customer/NotificationsPage'
 import { ProfilePage } from '@/pages/customer/ProfilePage'
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { WebsiteLayout } from '@/layouts/WebsiteLayout'
 import { PortalLayout } from '@/layouts/PortalLayout'
 import { HomePage } from '@/pages/website/HomePage'
@@ -20,7 +20,6 @@ import { AboutPage } from '@/pages/website/AboutPage'
 import { ServicesPage } from '@/pages/website/ServicesPage'
 import { ServiceDetailPage } from '@/pages/website/ServiceDetailPage'
 import { PlansPage } from '@/pages/website/PlansPage'
-import { AddOnsPage } from '@/pages/website/AddOnsPage'
 import { DoctorsPage } from '@/pages/website/DoctorsPage'
 import { HowItWorksPage } from '@/pages/website/HowItWorksPage'
 import { BlogPage } from '@/pages/website/BlogPage'
@@ -48,7 +47,7 @@ export const router = createBrowserRouter([
       { path: 'plans/standard', element: <PlanDetailsPage planName="Standard" /> },
       { path: 'plans/premium', element: <PlanDetailsPage planName="Premium" /> },
       { path: 'plans/:planSlug', element: <PlanDetailsPage /> },
-      { path: 'add-ons', element: <AddOnsPage /> },
+      { path: 'add-ons', element: <Navigate to="/services" replace /> },
       { path: 'doctors', element: <DoctorsPage /> },
       { path: 'doctors/doctors', element: <CareCategoryPage category="doctors" /> },
       { path: 'doctors/physiotherapists', element: <CareCategoryPage category="physiotherapists" /> },

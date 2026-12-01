@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { SiteLoader } from "@/components/common/SiteLoader";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, HeartHandshake } from "lucide-react";
-import type { PlanCatalogItem } from "@/features/plans/planCatalog";
 
-type AddonService = PlanCatalogItem['addon_services'][number];
+type AddonService = { id: number; name: string; slug: string; description?: string | null; category?: string };
 
 export function AddOnServiceSlider({ services, loading, error }: { services: AddonService[]; loading: boolean; error: string }) {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -81,7 +80,7 @@ export function AddOnServiceSlider({ services, loading, error }: { services: Add
             {services.map((service) => (
               <Link
                 key={service.id}
-                to="/add-ons"
+                to={"/services/" + service.slug}
                 tabIndex={copy === 1 ? -1 : undefined}
                 className="group grid h-[104px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-brand-200 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
               >

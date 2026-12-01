@@ -243,32 +243,33 @@ export interface CustomerDashboard {
 export interface CustomerAddonService {
   id: number;
   name: string;
+  slug?: string | null;
   code?: string | null;
   category: string;
   description?: string | null;
-  pricing_type?: string | null;
-  price: number;
-  base_price: number;
-  tax_percentage: number;
-  currency: string;
-  formatted_price: string;
-  duration_minutes?: number | null;
-  duration_unit?: string | null;
+  highlights: string[];
+  icon?: string | null;
+  /** Always "quoted": our care team confirms the fee for each request. */
+  pricing_type: "quoted";
+  indicative_price?: string | null;
   requires_appointment: boolean;
-  requires_provider: boolean;
   image_url?: string | null;
-  notes?: string | null;
-  included_allowance?: { remaining_quantity: number | null; reserved_quantity: number; is_unlimited: boolean; period_end: string } | null;
 }
 
-export interface CustomerAddonSubscription {
+/** An elder who has an active, paid plan: add-ons can be requested for these elders only. */
+export interface CustomerAddonElder {
   id: number;
+  subscription_id: number;
+  name: string;
+  plan_name?: string | null;
   subscription_number: string;
-  elder: { id: number; name: string };
-  plan_name: string;
+  start_date: string;
   end_date: string;
-  services: CustomerAddonService[];
 }
+
+export type CustomerAddonStatusKey =
+  | "requested" | "approved" | "declined" | "expired" | "pending"
+  | "confirmed" | "scheduled" | "completed" | "cancelled" | "refunded";
 
 export interface CustomerAddonOrder {
   id: number;
@@ -277,8 +278,15 @@ export interface CustomerAddonOrder {
   service: { id?: number | null; name?: string | null; category?: string | null; requires_appointment?: boolean; pricing_type?: string | null };
   elder: { id?: number | null; name?: string | null; relationship?: string | null };
   quantity: number;
+  status_key: CustomerAddonStatusKey;
   status: string;
   payment_status: string;
+  can_pay: boolean;
+  can_cancel: boolean;
+  quote_note?: string | null;
+  decline_reason?: string | null;
+  expires_at?: string | null;
+  customer_note?: string | null;
   requested_date?: string | null;
   requested_time?: string | null;
   amounts: {
@@ -479,20 +487,19 @@ export async function fetchCustomerPayments() {
 
 export async function fetchCustomerAddons(currency = "INR") {
   const response = await apiRequest<{
+    has_active_plan: boolean;
+    eligible_elders: CustomerAddonElder[];
     services: CustomerAddonService[];
-    subscriptions: CustomerAddonSubscription[];
     orders: CustomerAddonOrder[];
   }>("customer/add-ons?currency=" + encodeURIComponent(currency));
 
-  return response ?? { services: [], orders: [], subscriptions: [] };
+  return response ?? { has_active_plan: false, eligible_elders: [], services: [], orders: [] };
 }
 
-export async function createCustomerAddonOrder(payload: {
-  subscription_id: number;
+/** Ask for a service. No payment yet: the care team sets the fee and approves first. */
+export async function requestCustomerAddon(payload: {
   service_id: number;
   elder_profile_id: number;
-  quantity: number;
-  currency: string;
   requested_date?: string;
   requested_time?: string;
   address?: string;
@@ -502,20 +509,17 @@ export async function createCustomerAddonOrder(payload: {
   zip_code?: string;
   customer_note?: string;
 }) {
-  return apiRequest<{
-    message: string;
-    order: CustomerAddonOrder;
-    invoice: {
-      id: number;
-      invoice_number: string;
-      total_amount: number;
-      currency: string;
-    };
-    payment_order?: import("@/features/plans/planCatalog").PaymentOrder;
-  }>("customer/add-ons", {
+  return apiRequest<{ message: string; order: CustomerAddonOrder }>("customer/add-ons", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export async function cancelCustomerAddonRequest(orderId: number) {
+  return apiRequest<{ message: string; order: CustomerAddonOrder }>(
+    "customer/add-ons/" + orderId + "/cancel",
+    { method: "PATCH" },
+  );
 }
 
 export function customerInvoicePdfUrl(invoiceId: number) {

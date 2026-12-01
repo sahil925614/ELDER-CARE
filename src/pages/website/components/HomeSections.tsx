@@ -16,6 +16,7 @@ import {
 } from "@/features/plans/planCatalog";
 import { getCurrencyPreference } from "@/features/plans/currencyPreference";
 import { periodLabel } from "@/features/plans/pricing";
+import { useServiceCatalogue } from "@/features/cms/servicesPage";
 import { MembershipPlanCard } from "./MembershipPlanCard";
 import {
   ArrowUpRight,
@@ -81,18 +82,18 @@ export function HomeSections() {
     null,
   );
   const [currency, setCurrency] = useState(() => getCurrencyPreference());
+  // Add-ons are the website's services: any member with an active plan can request any of them.
+  const serviceCatalogue = useServiceCatalogue();
   const addonServices = useMemo(
     () =>
-      Array.from(
-        new Map(
-          dynamicPlans.flatMap((plan) =>
-            plan.addon_services.map(
-              (service) => [service.id, service] as const,
-            ),
-          ),
-        ).values(),
-      ),
-    [dynamicPlans],
+      serviceCatalogue.services.map((service) => ({
+        id: service.id,
+        name: service.name,
+        slug: service.slug,
+        description: service.text,
+        category: service.category_name,
+      })),
+    [serviceCatalogue.services],
   );
   // Same duration logic as the Plans page: every duration offered by any plan,
   // defaulting to the shortest one.
@@ -727,8 +728,8 @@ export function HomeSections() {
 
             <AddOnServiceSlider
               services={addonServices}
-              loading={plansLoading}
-              error={plansError}
+              loading={serviceCatalogue.loading}
+              error={serviceCatalogue.error ? "Services could not be loaded." : ""}
             />
           </div>
         </div>

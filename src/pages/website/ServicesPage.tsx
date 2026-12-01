@@ -14,12 +14,6 @@ const serviceIcons: Record<string, typeof HeartHandshake> = {
   'house': House, 'flask-conical': FlaskConical, 'pill': Pill,
 };
 
-function enquiryUrl(url: string, service: string) {
-  const target = new URL(url, window.location.origin);
-  target.searchParams.set('interest', service);
-  return url.startsWith('/') ? target.pathname + target.search + target.hash : target.href;
-}
-
 export function ServicesPage() {
   const { servicesPage } = useOutletContext<{ servicesPage: ServicesPageContent | null }>();
   const sections = servicesPage?.sections ?? defaultServicesSections;
@@ -27,6 +21,8 @@ export function ServicesPage() {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const filter = catalogue.categories.some(category => category.id === selectedCategory) ? selectedCategory : null;
   const visible = catalogue.services.filter(service => filter === null || service.category_id === filter);
+  // With a single category there is nothing to choose between, so the category tabs and the card labels are hidden.
+  const showCategories = catalogue.categories.length > 1;
   const filters = [{ id: null, name: sections.catalogue.all_label }, ...catalogue.categories];
 
   return <>
@@ -40,14 +36,19 @@ export function ServicesPage() {
         <div><p className="section-eyebrow">{sections.catalogue.label}</p><h2 className="section-title">{sections.catalogue.title}</h2></div>
         <p className="max-w-md text-sm leading-7 text-slate-600">{sections.catalogue.text}</p>
       </div>
-      <div className="my-8 flex flex-wrap gap-2" role="group" aria-label="Filter services">
+      <p className="mt-5 max-w-3xl rounded-2xl border border-brand-100 bg-brand-50/60 px-5 py-4 text-sm leading-7 text-slate-600">
+        {sections.catalogue.plan_note ?? defaultServicesSections.catalogue.plan_note}{' '}
+        <Link to="/plans" className="font-semibold text-primary hover:underline">See care plans</Link>
+      </p>
+      {/* The category tabs only appear when there is more than one category to choose between. */}
+      {showCategories ? <div className="my-8 flex flex-wrap gap-2" role="group" aria-label="Filter services">
         {filters.map(category => <button key={category.id ?? 'all'} type="button" aria-pressed={filter === category.id}
           onClick={() => setSelectedCategory(category.id)}
           className={'rounded-full border px-5 py-2.5 text-sm font-medium transition-colors ' +
             (filter === category.id ? 'border-primary bg-primary text-white' : 'border-brand-100 bg-white text-primary hover:bg-brand-50')}>
           {category.name}
         </button>)}
-      </div>
+      </div> : <div className="my-6" />}
       <p className="sr-only" role="status">{visible.length} services shown</p>
       {catalogue.loading ? <SiteLoader label="Loading services..." className="min-h-[290px]" /> : catalogue.error || !visible.length ? <div className="flex min-h-[290px] items-center justify-center gap-3 text-sm text-slate-600" role="status">
         {catalogue.loading ? 'Loading services...' : catalogue.error ? 'Services could not be loaded.' : 'No services are available right now.'}
@@ -55,20 +56,31 @@ export function ServicesPage() {
       </div> : <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {visible.map(service => {
           const Icon = serviceIcons[service.icon] ?? HeartHandshake;
-          return <article key={service.id} className="care-card flex flex-col">
-            <ContentImage key={service.image_url ?? service.name} name={service.name} src={service.image_url} alt={service.image_alt} className="content-photo--card" />
-            <span className="icon-bubble"><Icon size={27} strokeWidth={1.5} aria-hidden="true" /></span>
-            <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-primary">{service.category_name}</p>
-            <h3 className="mt-2 text-2xl font-semibold text-brand-900"><Link to={'/services/' + service.slug} className="hover:text-primary">{service.name}</Link></h3>
-            <p className="mt-4 text-sm leading-7 text-slate-600">{service.text}</p>
-            <ul className="my-6 space-y-3">{service.highlights.map((point, index) => <li key={index} className="flex gap-2 text-sm leading-6 text-slate-600">
-              <Check size={17} className="mt-1 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0">{point}</span>
-            </li>)}</ul>
-            <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2">
-              <Link to={'/services/' + service.slug} className="text-link">View details<span className="sr-only">: {service.name}</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-              <CmsLink to={enquiryUrl(sections.catalogue.enquiry_url, service.name)} className="text-link">
-                {sections.catalogue.enquiry_label}<span className="sr-only">: {service.name}</span><ArrowUpRight size={17} aria-hidden="true" />
-              </CmsLink>
+          // Same card as the home page: a full-width photo with the icon tile overlapping its lower edge.
+          return <article key={service.id} className="care-card group flex flex-col overflow-hidden !p-0">
+            <div className="relative h-[205px] overflow-hidden">
+              <ContentImage key={service.image_url ?? service.name} name={service.name} src={service.image_url} alt={service.image_alt}
+                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-900/10 via-transparent to-transparent" />
+            </div>
+            <div className="relative z-10 -mt-7 px-7">
+              <span className="grid size-14 place-items-center rounded-2xl border-[5px] border-white bg-brand-50 text-primary shadow-sm transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+                <Icon size={23} strokeWidth={1.5} aria-hidden="true" />
+              </span>
+            </div>
+            <div className="flex flex-1 flex-col px-7 pb-7 pt-4">
+              {showCategories && <p className="text-xs font-semibold uppercase tracking-widest text-primary">{service.category_name}</p>}
+              <h3 className={(showCategories ? 'mt-2 ' : '') + 'text-xl font-semibold tracking-[-0.01em] text-brand-900'}><Link to={'/services/' + service.slug} className="hover:text-primary">{service.name}</Link></h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">{service.text}</p>
+              <ul className="my-5 space-y-3">{service.highlights.map((point, index) => <li key={index} className="flex gap-2 text-sm leading-6 text-slate-600">
+                <Check size={17} className="mt-1 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0">{point}</span>
+              </li>)}</ul>
+              <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Link to={'/services/' + service.slug} className="text-link">View details<span className="sr-only">: {service.name}</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
+                <Link to={'/customer/add-ons?service=' + service.id} className="text-link">
+                  {sections.catalogue.request_label ?? defaultServicesSections.catalogue.request_label}<span className="sr-only">: {service.name}</span><ArrowUpRight size={17} aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </article>;
         })}

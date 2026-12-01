@@ -27,12 +27,8 @@ const links: NavigationItem[] = [
       ["/testimonials", "Testimonials"],
     ],
   },
-  {
-    to: "/services",
-    label: "Services",
-    children: [["/add-ons", "Add-on Services"]],
-  },
   { to: "/plans", label: "Care Plans" },
+  { to: "/services", label: "Services" },
   { to: "/doctors", label: "Care Experts" },
   { to: "/blog", label: "Blog" },
   { to: "/contact", label: "Contact" },
