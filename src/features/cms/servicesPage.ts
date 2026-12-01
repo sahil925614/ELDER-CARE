@@ -14,6 +14,8 @@ export const defaultServicesSections = {
     label: 'Find your support', title: 'Care around your life.',
     text: 'Services, prices, and visit arrangements are confirmed for your location and requirements.',
     all_label: 'All services', enquiry_label: 'Enquire about this service', enquiry_url: '/contact',
+    request_label: 'Request this service',
+    plan_note: 'These are add-on services for members with an active care plan. Send a request and our team will confirm the fee with you before you pay anything.',
   },
   support: {
     label: 'Support, your way', title: 'Start with what your family needs today.',
@@ -24,7 +26,7 @@ export const defaultServicesSections = {
         button_label: 'Explore care plans', button_url: '/plans' },
       { label: 'A little extra help', title: 'Add support when you need it.',
         text: 'Explore individual services for additional needs without starting with an ongoing subscription.',
-        button_label: 'Discover add-on services', button_url: '/add-ons' },
+        button_label: 'Request an add-on service', button_url: '/services#service-catalogue' },
     ],
     reassurance: "Not sure which path is right? You can discuss your family's needs with us before choosing.",
   },
