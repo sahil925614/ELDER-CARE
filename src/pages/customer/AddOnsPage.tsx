@@ -233,7 +233,7 @@ export function AddOnsPage() {
         <>
           {!hasPlan && (
             <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-5">
-              <p className="text-sm font-semibold text-amber-900">A care plan is needed first</p>
+              <p className="text-sm font-semibold text-amber-800">A care plan is needed first</p>
               <p className="mt-1 text-sm text-amber-800">
                 Add-on services can be requested by members with an active, paid care plan for their elder.
               </p>
