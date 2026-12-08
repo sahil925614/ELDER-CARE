@@ -21,3 +21,29 @@
 .services-page button svg {
   flex-shrink: 0;
 }
+
+/* Keep button labels on one line (the page sets overflow-wrap: anywhere). */
+.services-page .services-row__actions a {
+  overflow-wrap: normal;
+}
+
+/* Each service is its own card: light teal, teal accent stripe on top,
+   soft shadow, slight lift on hover. */
+.services-row {
+  border-color: color-mix(in srgb, var(--primary-color, #147f79) 18%, #fff);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary-color, #147f79) 13%, #fff) 0%, color-mix(in srgb, var(--primary-color, #147f79) 4%, #fff) 60%);
+  box-shadow: 0 10px 30px rgb(20 127 121 / 7%);
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+.services-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--primary-color, #147f79);
+}
+.services-row:hover {
+  border-color: color-mix(in srgb, var(--primary-color, #147f79) 32%, #fff);
+  box-shadow: 0 18px 40px rgb(20 127 121 / 13%);
+  transform: translateY(-2px);
+}

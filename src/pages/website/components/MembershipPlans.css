@@ -171,7 +171,11 @@
   border-radius: 20px;
   background: var(--tint-strong);
   text-align: center;
-  min-height: 124px;
+  /* Only the text now (no icon / label / divider): centred, similar height on every card. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
 }
 .membership-best p {
   display: flex;

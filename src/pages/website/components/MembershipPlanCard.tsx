@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   Star,
   Stethoscope,
-  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -123,10 +122,6 @@ export function MembershipPlanCard({
 
       {bestFor && (
         <div className="membership-best">
-          <p>
-            <Users size={20} strokeWidth={1.6} aria-hidden="true" />
-            Best suited for?
-          </p>
           <em>{bestFor}</em>
         </div>
       )}
