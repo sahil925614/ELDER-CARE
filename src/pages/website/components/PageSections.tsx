@@ -10,7 +10,7 @@ export function PageHero({
   label,
   title,
   text,
-  children,
+  // children,
   image,
   imageAlt,
   imageFallback,
