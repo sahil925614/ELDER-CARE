@@ -22,8 +22,9 @@
   flex-shrink: 0;
 }
 
-/* Service cards: light teal header fading into white, soft lift on hover. */
+/* Service cards: light teal card with a deeper teal header, soft lift on hover. */
 .services-card {
+  background: color-mix(in srgb, var(--primary-color, #147f79) 6%, #fff);
   box-shadow: 0 10px 30px rgb(20 127 121 / 6%);
   transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
@@ -33,7 +34,7 @@
   transform: translateY(-3px);
 }
 .services-card__head {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--primary-color, #147f79) 9%, #fff) 0%, #fff 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary-color, #147f79) 14%, #fff) 0%, color-mix(in srgb, var(--primary-color, #147f79) 6%, #fff) 100%);
 }
 /* Keep button labels on one line (the page sets overflow-wrap: anywhere). */
 .services-page .services-card__actions a {

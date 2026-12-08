@@ -56,7 +56,7 @@ export function ServicesPage() {
           const Icon = serviceIcons[service.icon] ?? HeartHandshake;
           // Text-only card: tinted header (icon + title), description,
           // points in a soft panel, and a footer with the two actions.
-          return <article key={service.id} className="services-card group flex flex-col overflow-hidden rounded-[26px] border border-brand-100 bg-white">
+          return <article key={service.id} className="services-card group flex flex-col overflow-hidden rounded-[26px] border border-brand-100">
             <div className="services-card__head flex items-start gap-4 px-6 pb-5 pt-6 sm:px-7 sm:pt-7">
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-sm">
                 <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
@@ -68,7 +68,7 @@ export function ServicesPage() {
             </div>
             <div className="flex flex-1 flex-col px-6 pb-6 sm:px-7">
               <p className="text-[15px] leading-7 text-slate-600">{service.text}</p>
-              {service.highlights.length > 0 && <ul className="mt-5 space-y-2.5 rounded-2xl bg-brand-50/70 p-4 sm:p-5">{service.highlights.map((point, index) => <li key={index} className="flex gap-3 text-[15px] leading-6 text-slate-700">
+              {service.highlights.length > 0 && <ul className="mt-5 space-y-2.5 rounded-2xl border border-brand-100 bg-white p-4 sm:p-5">{service.highlights.map((point, index) => <li key={index} className="flex gap-3 text-[15px] leading-6 text-slate-700">
                 <Check size={17} strokeWidth={2.2} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0">{point}</span>
               </li>)}</ul>}
             </div>
