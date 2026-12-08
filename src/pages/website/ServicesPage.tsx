@@ -54,24 +54,29 @@ export function ServicesPage() {
       </div> : <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {visible.map(service => {
           const Icon = serviceIcons[service.icon] ?? HeartHandshake;
-          // Text-only card (no photo): soft theme background, icon tile at the top.
-          return <article key={service.id} className="services-card group flex flex-col rounded-3xl border border-brand-100 bg-brand-50/70 p-7 transition-colors hover:border-brand-200 hover:bg-brand-50 sm:p-8">
-            <span className="grid size-14 place-items-center rounded-2xl bg-white text-primary shadow-sm transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
-              <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
-            </span>
-            <div className="mt-6 flex flex-1 flex-col">
-              {showCategories && <p className="text-xs font-semibold uppercase tracking-widest text-primary">{service.category_name}</p>}
-              <h3 className={(showCategories ? 'mt-2 ' : '') + 'text-[22px] font-semibold leading-snug tracking-[-0.01em] text-brand-900 sm:text-2xl'}><Link to={'/services/' + service.slug} className="hover:text-primary">{service.name}</Link></h3>
-              <p className="mt-3 text-base leading-7 text-slate-600">{service.text}</p>
-              {service.highlights.length > 0 && <ul className="my-6 space-y-3 border-t border-brand-100 pt-5">{service.highlights.map((point, index) => <li key={index} className="flex gap-3 text-[15px] leading-6 text-slate-700">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white text-primary"><Check size={13} strokeWidth={2.4} aria-hidden="true" /></span><span className="min-w-0">{point}</span>
-              </li>)}</ul>}
-              <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
-                <Link to={'/services/' + service.slug} className="text-link">View details<span className="sr-only">: {service.name}</span><ArrowUpRight size={17} aria-hidden="true" /></Link>
-                <Link to={'/customer/add-ons?service=' + service.id} className="text-link">
-                  {sections.catalogue.request_label ?? defaultServicesSections.catalogue.request_label}<span className="sr-only">: {service.name}</span><ArrowUpRight size={17} aria-hidden="true" />
-                </Link>
+          // Text-only card: tinted header (icon + title), description,
+          // points in a soft panel, and a footer with the two actions.
+          return <article key={service.id} className="services-card group flex flex-col overflow-hidden rounded-[26px] border border-brand-100 bg-white">
+            <div className="services-card__head flex items-start gap-4 px-6 pb-5 pt-6 sm:px-7 sm:pt-7">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-sm">
+                <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                {showCategories && <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">{service.category_name}</p>}
+                <h3 className={(showCategories ? 'mt-1 ' : '') + 'text-xl font-semibold leading-snug tracking-[-0.01em] text-brand-900 sm:text-[22px]'}><Link to={'/services/' + service.slug} className="hover:text-primary">{service.name}</Link></h3>
               </div>
+            </div>
+            <div className="flex flex-1 flex-col px-6 pb-6 sm:px-7">
+              <p className="text-[15px] leading-7 text-slate-600">{service.text}</p>
+              {service.highlights.length > 0 && <ul className="mt-5 space-y-2.5 rounded-2xl bg-brand-50/70 p-4 sm:p-5">{service.highlights.map((point, index) => <li key={index} className="flex gap-3 text-[15px] leading-6 text-slate-700">
+                <Check size={17} strokeWidth={2.2} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0">{point}</span>
+              </li>)}</ul>}
+            </div>
+            <div className="services-card__actions mt-auto flex flex-wrap gap-2.5 border-t border-brand-100 px-6 py-4 sm:px-7">
+              <Link to={'/services/' + service.slug} className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-brand-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-primary transition-colors hover:border-primary hover:bg-brand-50">View details<span className="sr-only">: {service.name}</span><ArrowUpRight size={15} aria-hidden="true" /></Link>
+              <Link to={'/customer/add-ons?service=' + service.id} className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2.5 text-center text-[13px] font-semibold text-white transition-colors hover:bg-brand-900">
+                {sections.catalogue.request_label ?? defaultServicesSections.catalogue.request_label}<span className="sr-only">: {service.name}</span><ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
             </div>
           </article>;
         })}
