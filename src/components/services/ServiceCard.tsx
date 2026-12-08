@@ -41,7 +41,7 @@ export function ServiceCard({
 
   return (
     <article className={"service-card group relative flex flex-col overflow-hidden rounded-[26px] border p-6 sm:p-7 " + className}>
-      <div className="flex items-start gap-4">
+      <div className="flex items-center gap-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-sm">
           <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
         </span>
@@ -49,7 +49,7 @@ export function ServiceCard({
           {showCategory && service.category_name && (
             <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">{service.category_name}</p>
           )}
-          <h3 className={(showCategory && service.category_name ? "mt-1 " : "") + "text-xl font-semibold leading-snug tracking-[-0.01em] text-brand-900 sm:text-[21px]"}>
+          <h3 className={(showCategory && service.category_name ? "mt-1 " : "") + "text-xl font-semibold leading-snug tracking-[-0.01em] text-brand-900 sm:text-[22px]"}>
             <Link to={detailUrl} className="hover:text-primary">{service.name}</Link>
           </h3>
         </div>
