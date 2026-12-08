@@ -18,17 +18,9 @@
   min-width: 0;
   scroll-snap-align: start;
 }
-/* Same text height on every card so the "Explore" links line up. */
-.home-service-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  min-height: calc(1.5rem * 2);
-}
+
 @media (min-width: 640px) { .home-services-track { --per-view: 2; --gap: 20px; } }
 @media (min-width: 1024px) { .home-services-track { --per-view: 3; } }
-@media (min-width: 1280px) { .home-services-track { --per-view: 4; } }
 
 .home-services-nav {
   display: flex;

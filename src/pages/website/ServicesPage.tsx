@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { SiteLoader } from "@/components/common/SiteLoader";
 import { Link, useOutletContext } from 'react-router-dom';
-import { Activity, ArrowUpRight, Check, FlaskConical, HeartHandshake, House, Pill, RotateCw, Stethoscope } from 'lucide-react';
+import { ArrowUpRight, RotateCw } from 'lucide-react';
 import { CmsLink } from '@/features/cms/CmsLink';
 import { defaultServicesSections, useServiceCatalogue, type ServicesPageContent } from '@/features/cms/servicesPage';
 import { PageHero, PageCta, PageFaq } from './components/PageSections';
+import { ServiceCard } from '@/components/services/ServiceCard';
 import bannerImage from '@/assets/service.jpg';
 import './ServicesPage.css';
 
-const serviceIcons: Record<string, typeof HeartHandshake> = {
-  'stethoscope': Stethoscope, 'activity': Activity, 'heart-handshake': HeartHandshake,
-  'house': House, 'flask-conical': FlaskConical, 'pill': Pill,
-};
 
 export function ServicesPage() {
   const { servicesPage } = useOutletContext<{ servicesPage: ServicesPageContent | null }>();
@@ -52,31 +49,8 @@ export function ServicesPage() {
         {catalogue.loading ? 'Loading services...' : catalogue.error ? 'Services could not be loaded.' : 'No services are available right now.'}
         {catalogue.error && <button type="button" onClick={catalogue.refresh} title="Retry loading services" aria-label="Retry loading services" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-white text-primary hover:bg-brand-50"><RotateCw size={18} aria-hidden="true" /></button>}
       </div> : <div className="services-list grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {visible.map(service => {
-          const Icon = serviceIcons[service.icon] ?? HeartHandshake;
-          // One card per service: icon + name, description, key points, actions at the bottom.
-          return <article key={service.id} className="services-row group relative flex flex-col overflow-hidden rounded-[26px] border p-6 sm:p-7">
-            <div className="flex items-start gap-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-sm">
-                <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                {showCategories && <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">{service.category_name}</p>}
-                <h3 className={(showCategories ? 'mt-1 ' : '') + 'text-xl font-semibold leading-snug tracking-[-0.01em] text-brand-900 sm:text-[21px]'}><Link to={'/services/' + service.slug} className="hover:text-primary">{service.name}</Link></h3>
-              </div>
-            </div>
-            <p className="mt-4 text-[15px] leading-7 text-slate-600">{service.text}</p>
-            {service.highlights.length > 0 && <ul className="mt-5 grid content-start gap-2.5 border-t border-brand-100 pt-5">{service.highlights.map((point, index) => <li key={index} className="flex gap-2.5 text-[15px] leading-6 text-slate-700">
-              <Check size={17} strokeWidth={2.2} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0">{point}</span>
-            </li>)}</ul>}
-            <div className="services-row__actions mt-auto grid gap-2.5 pt-6">
-              <Link to={'/customer/add-ons?service=' + service.id} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-900">
-                {sections.catalogue.request_label ?? defaultServicesSections.catalogue.request_label}<span className="sr-only">: {service.name}</span><ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-              <Link to={'/services/' + service.slug} className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-brand-200 bg-white px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-brand-50">View details<span className="sr-only">: {service.name}</span><ArrowUpRight size={16} aria-hidden="true" /></Link>
-            </div>
-          </article>;
-        })}
+        {visible.map(service => <ServiceCard key={service.id} service={service} showCategory={showCategories}
+          requestLabel={sections.catalogue.request_label ?? defaultServicesSections.catalogue.request_label} />)}
       </div>}
     </section>
     <section className="relative inner-page-full-width overflow-hidden border-y border-brand-100 bg-brand-50/55">

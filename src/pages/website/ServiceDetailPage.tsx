@@ -4,11 +4,11 @@ import {
   Activity, ArrowLeft, ArrowUpRight, CalendarCheck, Check, Clock3, FlaskConical, HeartHandshake, House,
   MessageCircle, Pill, RotateCw, ShieldCheck, Stethoscope, UserRoundCheck,
 } from 'lucide-react';
-import { useServiceDetail, useServicesPageContent } from '@/features/cms/servicesPage';
+import { useServiceCatalogue, useServiceDetail, useServicesPageContent } from '@/features/cms/servicesPage';
+import { ServiceCard } from '@/components/services/ServiceCard';
 import { usePageSeo } from '@/features/seo/PageSeoContext';
 import bannerImage from '@/assets/service.jpg';
 import { PageHero } from './components/PageSections';
-import { ContentImage } from './components/ContentImage';
 import './ServiceDetailPage.css';
 
 const serviceIcons: Record<string, typeof HeartHandshake> = {
@@ -44,6 +44,7 @@ export function ServiceDetailPage() {
   const { service, status, retry } = useServiceDetail(slug);
   // Banner: the service's own image, then the Services page banner from settings, then the built-in picture.
   const servicesPage = useServicesPageContent(true);
+  const catalogue = useServiceCatalogue();
 
   usePageSeo(service ? {
     title: service.seo.title || service.name + ' | Elder Care',
@@ -179,15 +180,17 @@ export function ServiceDetailPage() {
             <Link to="/services" className="text-link">All services <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
           <div className="service-detail__related-list mt-8" data-count={service.related.length}>
-            {service.related.map((item) => (
-              <Link key={item.slug} to={'/services/' + item.slug} className="care-card service-detail__related">
-                <ContentImage key={item.image_url ?? item.name} name={item.name} src={item.image_url} alt={item.name} className="content-photo--card" />
-                <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-primary">{item.category_name}</p>
-                <h3 className="mt-2 text-xl font-semibold text-brand-900">{item.name}</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-600">{item.text}</p>
-                <span className="text-link mt-auto pt-4">View details <ArrowUpRight size={16} aria-hidden="true" /></span>
-              </Link>
-            ))}
+            {service.related.map((item) => {
+              // The related list has no id/points; take them from the full catalogue.
+              const full = catalogue.services.find((entry) => entry.slug === item.slug);
+              return (
+                <ServiceCard
+                  key={item.slug}
+                  className="service-detail__related"
+                  service={full ?? { name: item.name, slug: item.slug, text: item.text }}
+                />
+              );
+            })}
           </div>
         </section>
       )}

@@ -137,7 +137,11 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  padding-bottom: 4px;
+  /* room for the card shadow and hover lift, which the scroll box would clip */
+  padding: 6px 2px 24px;
+  /* only sides/bottom: the top gap under the heading comes from mt-8 */
+  margin-inline: -2px;
+  margin-bottom: -24px;
 }
 .service-detail__related-list::-webkit-scrollbar { display: none; }
 .service-detail__related-list > .service-detail__related {
@@ -155,5 +159,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
     overflow: visible;
+    padding: 0;
+    margin-inline: 0;
+    margin-bottom: 0;
   }
 }
