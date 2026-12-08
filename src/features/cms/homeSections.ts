@@ -66,5 +66,7 @@ export interface HomeService {
   image_url: string | null;
   image_alt?: string | null;
   icon?: string | null;
+  slug?: string;
+  highlights?: string[];
   url: string;
 }

@@ -147,7 +147,7 @@ export function HomeSections() {
       setServicesError("");
       // Full service catalogue (not only the 4 home-services), each card
       // linking to its own service page instead of the enquiry form.
-      void apiRequest<{ services: Array<{ id: number; name: string; slug: string; text: string; image_url: string | null; image_alt?: string | null; icon?: string | null }> }>("website/services")
+      void apiRequest<{ services: Array<{ id: number; name: string; slug: string; text: string; image_url: string | null; image_alt?: string | null; icon?: string | null; highlights?: string[] }> }>("website/services")
         .then((data) => {
           if (active && current === revision)
             setServices(
@@ -158,6 +158,8 @@ export function HomeSections() {
                 image_url: service.image_url,
                 image_alt: service.image_alt ?? null,
                 icon: service.icon ?? null,
+                slug: service.slug,
+                highlights: service.highlights ?? [],
                 url: "/services/" + encodeURIComponent(service.slug),
               })),
             );
