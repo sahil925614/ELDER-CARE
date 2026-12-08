@@ -65,11 +65,11 @@ export function PageHero({
         <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8">
           {text}
         </p>
-        {children && (
+        {/* {children && (
           <div className="inner-page-banner__actions mt-8 flex flex-wrap justify-center gap-3">
             {children}
           </div>
-        )}
+        )} */}
       </div>
     </section>
   );
