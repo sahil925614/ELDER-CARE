@@ -31,13 +31,13 @@ export function ServicesPage() {
       <CmsLink to={sections.banner.secondary_url} className="button-outline">{sections.banner.secondary_label}</CmsLink>
     </PageHero>
     <section id="service-catalogue" className="scroll-mt-28 py-16 sm:py-20" aria-busy={catalogue.loading}>
-      <div className="flex flex-wrap items-end justify-between gap-6">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div><p className="section-eyebrow">{sections.catalogue.label}</p><h2 className="section-title">{sections.catalogue.title}</h2></div>
+        <p className="max-w-xl text-[15px] leading-7 text-slate-600">
+          {sections.catalogue.plan_note ?? defaultServicesSections.catalogue.plan_note}{' '}
+          <Link to="/plans" className="whitespace-nowrap font-semibold text-primary hover:underline">See care plans</Link>
+        </p>
       </div>
-      <p className="mt-5 max-w-3xl rounded-2xl border border-brand-100 bg-brand-50/60 px-5 py-4 text-sm leading-7 text-slate-600">
-        {sections.catalogue.plan_note ?? defaultServicesSections.catalogue.plan_note}{' '}
-        <Link to="/plans" className="font-semibold text-primary hover:underline">See care plans</Link>
-      </p>
       {/* The category tabs only appear when there is more than one category to choose between. */}
       {showCategories ? <div className="my-8 flex flex-wrap gap-2" role="group" aria-label="Filter services">
         {filters.map(category => <button key={category.id ?? 'all'} type="button" aria-pressed={filter === category.id}
@@ -51,32 +51,29 @@ export function ServicesPage() {
       {catalogue.loading ? <SiteLoader label="Loading services..." className="min-h-[290px]" /> : catalogue.error || !visible.length ? <div className="flex min-h-[290px] items-center justify-center gap-3 text-sm text-slate-600" role="status">
         {catalogue.loading ? 'Loading services...' : catalogue.error ? 'Services could not be loaded.' : 'No services are available right now.'}
         {catalogue.error && <button type="button" onClick={catalogue.refresh} title="Retry loading services" aria-label="Retry loading services" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-white text-primary hover:bg-brand-50"><RotateCw size={18} aria-hidden="true" /></button>}
-      </div> : <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      </div> : <div className="services-list overflow-hidden rounded-[28px] border border-brand-100 bg-white">
         {visible.map(service => {
           const Icon = serviceIcons[service.icon] ?? HeartHandshake;
-          // Text-only card: tinted header (icon + title), description,
-          // points in a soft panel, and a footer with the two actions.
-          return <article key={service.id} className="services-card group flex flex-col overflow-hidden rounded-[26px] border border-brand-100">
-            <div className="services-card__head flex items-start gap-4 px-6 pb-5 pt-6 sm:px-7 sm:pt-7">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-sm">
+          // One row per service: name + text | key points | actions.
+          return <article key={service.id} className="services-row group grid gap-6 border-t border-brand-100 p-6 transition-colors first:border-t-0 hover:bg-brand-50/50 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_200px] lg:gap-10">
+            <div className="flex items-start gap-4">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                 <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 {showCategories && <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">{service.category_name}</p>}
                 <h3 className={(showCategories ? 'mt-1 ' : '') + 'text-xl font-semibold leading-snug tracking-[-0.01em] text-brand-900 sm:text-[22px]'}><Link to={'/services/' + service.slug} className="hover:text-primary">{service.name}</Link></h3>
+                <p className="mt-2.5 text-[15px] leading-7 text-slate-600">{service.text}</p>
               </div>
             </div>
-            <div className="flex flex-1 flex-col px-6 pb-6 sm:px-7">
-              <p className="text-[15px] leading-7 text-slate-600">{service.text}</p>
-              {service.highlights.length > 0 && <ul className="mt-5 space-y-2.5 rounded-2xl border border-brand-100 bg-white p-4 sm:p-5">{service.highlights.map((point, index) => <li key={index} className="flex gap-3 text-[15px] leading-6 text-slate-700">
-                <Check size={17} strokeWidth={2.2} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0">{point}</span>
-              </li>)}</ul>}
-            </div>
-            <div className="services-card__actions mt-auto flex flex-wrap gap-2.5 border-t border-brand-100 px-6 py-4 sm:px-7">
-              <Link to={'/services/' + service.slug} className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-brand-200 bg-white px-4 py-2.5 text-[13px] font-semibold text-primary transition-colors hover:border-primary hover:bg-brand-50">View details<span className="sr-only">: {service.name}</span><ArrowUpRight size={15} aria-hidden="true" /></Link>
-              <Link to={'/customer/add-ons?service=' + service.id} className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2.5 text-center text-[13px] font-semibold text-white transition-colors hover:bg-brand-900">
-                {sections.catalogue.request_label ?? defaultServicesSections.catalogue.request_label}<span className="sr-only">: {service.name}</span><ArrowUpRight size={15} aria-hidden="true" />
+            {service.highlights.length > 0 ? <ul className="grid content-start gap-x-6 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-1 lg:border-l lg:border-brand-100 lg:pl-8 lg:pt-1">{service.highlights.map((point, index) => <li key={index} className="flex gap-2.5 text-[15px] leading-6 text-slate-700">
+              <Check size={17} strokeWidth={2.2} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" /><span className="min-w-0">{point}</span>
+            </li>)}</ul> : <div className="hidden lg:block" />}
+            <div className="services-row__actions flex flex-wrap gap-2.5 lg:flex-col lg:justify-center">
+              <Link to={'/customer/add-ons?service=' + service.id} className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-900 lg:flex-none">
+                {sections.catalogue.request_label ?? defaultServicesSections.catalogue.request_label}<span className="sr-only">: {service.name}</span><ArrowUpRight size={16} aria-hidden="true" />
               </Link>
+              <Link to={'/services/' + service.slug} className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-brand-200 bg-white px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-brand-50 lg:flex-none">View details<span className="sr-only">: {service.name}</span><ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
           </article>;
         })}
