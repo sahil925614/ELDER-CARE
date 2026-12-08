@@ -51,13 +51,13 @@ export function ServicesPage() {
       {catalogue.loading ? <SiteLoader label="Loading services..." className="min-h-[290px]" /> : catalogue.error || !visible.length ? <div className="flex min-h-[290px] items-center justify-center gap-3 text-sm text-slate-600" role="status">
         {catalogue.loading ? 'Loading services...' : catalogue.error ? 'Services could not be loaded.' : 'No services are available right now.'}
         {catalogue.error && <button type="button" onClick={catalogue.refresh} title="Retry loading services" aria-label="Retry loading services" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-white text-primary hover:bg-brand-50"><RotateCw size={18} aria-hidden="true" /></button>}
-      </div> : <div className="services-list overflow-hidden rounded-[28px] border border-brand-100 bg-white">
+      </div> : <div className="services-list grid gap-5">
         {visible.map(service => {
           const Icon = serviceIcons[service.icon] ?? HeartHandshake;
-          // One row per service: name + text | key points | actions.
-          return <article key={service.id} className="services-row group grid gap-6 border-t border-brand-100 p-6 transition-colors first:border-t-0 hover:bg-brand-50/50 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_200px] lg:gap-10">
+          // One card per service: name + text | key points | actions.
+          return <article key={service.id} className="services-row group relative grid gap-6 overflow-hidden rounded-[26px] border p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_200px] lg:gap-10">
             <div className="flex items-start gap-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-sm">
                 <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
               </span>
               <div className="min-w-0">
