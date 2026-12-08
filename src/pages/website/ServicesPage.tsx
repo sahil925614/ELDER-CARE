@@ -31,9 +31,9 @@ export function ServicesPage() {
       <CmsLink to={sections.banner.secondary_url} className="button-outline">{sections.banner.secondary_label}</CmsLink>
     </PageHero>
     <section id="service-catalogue" className="scroll-mt-28 py-16 sm:py-20" aria-busy={catalogue.loading}>
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div><p className="section-eyebrow">{sections.catalogue.label}</p><h2 className="section-title">{sections.catalogue.title}</h2></div>
-        <p className="max-w-xl text-[15px] leading-7 text-slate-600">
+      <div className="max-w-3xl">
+        <p className="section-eyebrow">{sections.catalogue.label}</p><h2 className="section-title">{sections.catalogue.title}</h2>
+        <p className="mt-4 text-[15px] leading-7 text-slate-600">
           {sections.catalogue.plan_note ?? defaultServicesSections.catalogue.plan_note}{' '}
           <Link to="/plans" className="whitespace-nowrap font-semibold text-primary hover:underline">See care plans</Link>
         </p>
@@ -46,7 +46,7 @@ export function ServicesPage() {
             (filter === category.id ? 'border-primary bg-primary text-white' : 'border-brand-100 bg-white text-primary hover:bg-brand-50')}>
           {category.name}
         </button>)}
-      </div> : <div className="my-6" />}
+      </div> : <div className="mt-10" />}
       <p className="sr-only" role="status">{visible.length} services shown</p>
       {catalogue.loading ? <SiteLoader label="Loading services..." className="min-h-[290px]" /> : catalogue.error || !visible.length ? <div className="flex min-h-[290px] items-center justify-center gap-3 text-sm text-slate-600" role="status">
         {catalogue.loading ? 'Loading services...' : catalogue.error ? 'Services could not be loaded.' : 'No services are available right now.'}
