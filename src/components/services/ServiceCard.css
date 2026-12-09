@@ -1,4 +1,4 @@
-/* Service card: light teal, teal accent stripe on top, soft shadow, slight lift on hover. */
+/* Service card: light teal, teal top edge following the corners, soft shadow, slight lift on hover. */
 .service-card {
   min-width: 0;
   border-color: color-mix(in srgb, var(--primary-color, #147f79) 18%, #fff);
@@ -6,12 +6,18 @@
   box-shadow: 0 10px 30px rgb(20 127 121 / 7%);
   transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
 }
+/* Teal accent along the top edge: a rounded outline with the card's own
+   radius, so it follows both corners and fades out down the sides. */
 .service-card::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: var(--primary-color, #147f79);
+  inset: -1px;
+  border: 4px solid var(--primary-color, #147f79);
+  border-bottom: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 18px, transparent 40px);
+  mask-image: linear-gradient(180deg, #000 0, #000 18px, transparent 40px);
 }
 .service-card:hover {
   border-color: color-mix(in srgb, var(--primary-color, #147f79) 32%, #fff);
