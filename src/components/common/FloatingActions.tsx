@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import { WhatsAppEnquiry } from "./WhatsAppEnquiry";
 
 export function FloatingActions() {
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -34,6 +35,7 @@ export function FloatingActions() {
             <ArrowUp size={23} aria-hidden="true" />
           </button>
         )}
+        <WhatsAppEnquiry />
       </div>
     </>
   );

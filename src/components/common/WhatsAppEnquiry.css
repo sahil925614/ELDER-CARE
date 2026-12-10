@@ -1,0 +1,21 @@
+/* Rings that spread out from the WhatsApp button. */
+.whatsapp-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #25d366;
+  border-radius: 9999px;
+  background: rgb(37 211 102 / 12%);
+  pointer-events: none;
+  opacity: 0;
+  animation: whatsapp-ring 2.4s ease-out infinite;
+}
+.whatsapp-ring + .whatsapp-ring {
+  animation-delay: 1.2s;
+}
+@keyframes whatsapp-ring {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(1.65); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-ring { animation: none; }
+}

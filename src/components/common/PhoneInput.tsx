@@ -15,6 +15,7 @@ export function PhoneInput({
   className,
   id,
   defaultCountry = "in",
+  fullscreenPopup,
 }: {
   name: string;
   defaultValue?: string | null;
@@ -22,6 +23,8 @@ export function PhoneInput({
   className?: string;
   id?: string;
   defaultCountry?: string;
+  /** Set false inside a modal dialog, so the country list stays inside it. */
+  fullscreenPopup?: boolean;
 }) {
   const [number, setNumber] = useState((defaultValue ?? "").trim());
   const [valid, setValid] = useState(true);
@@ -59,6 +62,7 @@ export function PhoneInput({
           countrySearch: true,
           nationalMode: true,
           strictMode: false,
+          ...(fullscreenPopup === undefined ? {} : { useFullscreenPopup: fullscreenPopup }),
           containerClass: "phone-input-box",
         }}
         // Only red when a wrong number was typed, not while the box is still empty.
