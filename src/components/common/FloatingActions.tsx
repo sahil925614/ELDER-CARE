@@ -18,7 +18,7 @@ export function FloatingActions() {
   }, []);
   return (
     <>
-      <div className="fixed bottom-6 right-4 z-40 flex flex-col gap-3 sm:right-6">
+      <div className="fixed bottom-6 right-4 z-40 flex flex-col gap-5 sm:right-6">
         {showScrollTop && (
           <button
             type="button"
@@ -30,9 +30,9 @@ export function FloatingActions() {
               );
               if (useNative) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
             }}
-            className="grid size-13 place-items-center rounded-full border border-brand-100 bg-white text-brand-700 shadow-lg hover:bg-brand-50 cursor-pointer"
+            className="grid size-12 place-items-center rounded-full border border-brand-100 bg-white text-brand-700 shadow-lg hover:bg-brand-50 cursor-pointer"
           >
-            <ArrowUp size={23} aria-hidden="true" />
+            <ArrowUp size={21} aria-hidden="true" />
           </button>
         )}
         <WhatsAppEnquiry />

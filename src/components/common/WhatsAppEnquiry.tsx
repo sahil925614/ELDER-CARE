@@ -22,10 +22,10 @@ export function WhatsAppEnquiry() {
           aria-haspopup="dialog"
           title="Chat on WhatsApp"
           onClick={() => setOpen(true)}
-          className="relative grid size-13 cursor-pointer place-items-center rounded-full bg-[#25d366] shadow-lg hover:bg-[#1ebe5b]"
+          className="relative grid size-12 cursor-pointer place-items-center rounded-full bg-[#25d366] shadow-lg hover:bg-[#1ebe5b]"
         >
           {/* Icon: Font Awesome Free (CC BY 4.0), shown in white. */}
-          <img src={whatsappIcon} alt="" className="size-7 brightness-0 invert" />
+          <img src={whatsappIcon} alt="" className="size-6 brightness-0 invert" />
         </button>
       </div>
       {open && <WhatsAppDialog onClose={() => setOpen(false)} />}
