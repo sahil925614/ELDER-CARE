@@ -107,7 +107,8 @@ function PortalShell() {
 
   useEffect(() => {
     if (!getCustomerToken()) {
-      navigate("/login", { replace: true });
+      // Remember the page so the person returns to it after logging in (for example a pay link from an email).
+      navigate("/login", { replace: true, state: { from: location.pathname + location.search } });
       return;
     }
 
@@ -119,6 +120,7 @@ function PortalShell() {
       if (active) navigate("/login", { replace: true });
     });
     return () => { active = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate, setProfile]);
 
   useEffect(() => {

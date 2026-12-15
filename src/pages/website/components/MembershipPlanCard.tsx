@@ -19,6 +19,7 @@ import {
 
 import type { PlanCatalogItem, PlanPrice } from "@/features/plans/planCatalog";
 import { money, monthlyRate } from "@/features/plans/pricing";
+import { planEnquiryPath, usePurchaseMode } from "@/features/plans/usePurchaseMode";
 import "./MembershipPlans.css";
 
 /** Icon for a benefit line, picked from its wording so admin never has to choose one. */
@@ -55,6 +56,7 @@ export function MembershipPlanCard({
   popularLabel: string;
   chooseLabel: string;
 }) {
+  const purchaseMode = usePurchaseMode();
   const { lead, tail } = splitName(plan.name);
   const items = plan.features.length
     ? plan.features.map((feature) => feature.title)
@@ -128,10 +130,10 @@ export function MembershipPlanCard({
 
       {price ? (
         <Link
-          to={"/customer/checkout?plan=" + encodeURIComponent(plan.slug) + "&price=" + price.id}
+          to={purchaseMode === "direct" ? "/customer/checkout?plan=" + encodeURIComponent(plan.slug) + "&price=" + price.id : planEnquiryPath(plan.slug, price.id)}
           className="membership-cta"
         >
-          {chooseLabel} {plan.name}
+          {purchaseMode === "direct" ? chooseLabel + " " + plan.name : "Enquire now"}
           <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       ) : (

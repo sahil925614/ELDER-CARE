@@ -232,7 +232,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             Login
           </Link>}
           <Link
-            to="/enquiry"
+            to="/plans#care-plans"
             className="rounded-full bg-brand-300 px-6 py-3 text-sm font-semibold text-brand-900 hover:bg-brand-200"
           >
             Find Care
@@ -267,7 +267,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           [
             ...links,
             ...(!token ? [{ to: "/login", label: "Login" }] : []),
-            { to: "/enquiry", label: "Find Care" },
+            { to: "/plans#care-plans", label: "Find Care" },
           ].map((item) => (
             <NavigationEntry
               key={locationKey + item.to}

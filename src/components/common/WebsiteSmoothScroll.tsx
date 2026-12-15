@@ -61,23 +61,34 @@ export function WebsiteSmoothScroll() {
     dialogObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: true });
 
     // ScrollToTop handles route resets; resolve direct fragment URLs after that.
-    const frame = window.requestAnimationFrame(() => {
-      if (!hash) return;
-      let id: string;
-      try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
-      const target = document.getElementById(id);
-      if (!target) return;
-      if (instance) {
-        const offset = -(parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
-        instance.scrollTo(target, { immediate: true, offset });
-      } else {
-        target.scrollIntoView({ behavior: "instant" });
-      }
-    });
+    // The section may not be drawn yet when the page is loaded on demand, so look for it for a short while.
+    let timer = 0;
+    if (hash) {
+      let id = "";
+      try { id = decodeURIComponent(hash.slice(1)); } catch { id = ""; }
+      let tries = 0;
+      const find = () => {
+        const target = id ? document.getElementById(id) : null;
+        if (!target) {
+          if (id && ++tries < 30) timer = window.setTimeout(find, 100);
+          return;
+        }
+        if (instance) {
+          const offset = -(parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+          instance.resize();
+          const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY + offset));
+          instance.scrollTo(top, { immediate: true, force: true });
+          window.scrollTo({ top, left: 0, behavior: "instant" });
+        } else {
+          target.scrollIntoView({ behavior: "instant" });
+        }
+      };
+      timer = window.setTimeout(find, 0);
+    }
 
     return () => {
       window.removeEventListener("website:scroll-to-top", scrollToTop);
-      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       preference.removeEventListener("change", configure);
       bodyObserver.disconnect();
       dialogObserver.disconnect();

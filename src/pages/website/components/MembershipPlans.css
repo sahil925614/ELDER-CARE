@@ -256,3 +256,8 @@
 @media (min-width: 1500px) {
   .membership-grid[data-count="4"] { margin-inline: -36px; }
 }
+
+/* Care Plans page, phones: keep clear space between the intro text and the first plan card (the slider pulls itself up for its shadow). */
+@media (max-width: 719px) {
+  .membership-grid.plans-page-grid { margin-top: 18px; }
+}

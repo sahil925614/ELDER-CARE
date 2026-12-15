@@ -65,10 +65,14 @@ export interface CurrencyOption {
   enabled: boolean;
 }
 
+export type PurchaseMode = "enquiry" | "direct";
+
 export interface PlanCatalogResponse {
   currency: string;
   base_currency: string;
   currencies: CurrencyOption[];
+  /** 'enquiry': plans are asked for (the care team calls, then sends a pay link). 'direct': the buy-now checkout also works. */
+  purchase_mode?: PurchaseMode;
   plans: PlanCatalogItem[];
 }
 
@@ -234,4 +238,17 @@ export async function activatePaypalSubscription(payload: {
       body: JSON.stringify(payload),
     },
   );
+}
+
+let purchaseModeRequest: Promise<PurchaseMode> | null = null;
+
+/** How plans are bought. Anything unclear counts as 'enquiry', the safe default. Asked once per page load. */
+export function fetchPurchaseMode(): Promise<PurchaseMode> {
+  purchaseModeRequest ??= fetchPlanCatalog()
+    .then((response) => (response.purchase_mode === "direct" ? "direct" : "enquiry"))
+    .catch(() => {
+      purchaseModeRequest = null;
+      return "enquiry" as PurchaseMode;
+    });
+  return purchaseModeRequest;
 }

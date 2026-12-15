@@ -183,9 +183,9 @@ export function SubscriptionsPage() {
                     <Badge>{latestInvoice.payment_status}</Badge>
                   </div>
                   {!["Paid", "Cancelled", "Refunded"].includes(latestInvoice.payment_status) && (
-                    <Link to={"/customer/payments?invoice=" + latestInvoice.id} className="button-primary w-full justify-center">
+                    <Link to={selected?.terms_url || latestInvoice.terms_url || "/customer/payments?invoice=" + latestInvoice.id} className="button-primary w-full justify-center">
                       <CreditCard size={16} aria-hidden="true" />
-                      Pay {latestInvoice.formatted_total_amount}
+                      {selected?.terms_url || latestInvoice.terms_url ? "Review terms and pay " : "Pay "}{latestInvoice.formatted_total_amount}
                     </Link>
                   )}
                 </div>
@@ -478,11 +478,11 @@ function SubscriptionCard({
         <div className="flex flex-wrap items-center gap-2">
           {!isPaid && unpaidInvoice && !["cancelled", "expired"].includes(statusSlug) && (
             <Link
-              to={"/customer/payments?invoice=" + unpaidInvoice.id}
+              to={subscription.terms_url || "/customer/payments?invoice=" + unpaidInvoice.id}
               className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-primary bg-primary px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-900"
             >
               <CreditCard size={15} aria-hidden="true" />
-              Complete payment
+              {subscription.terms_url ? "Review terms and pay" : "Complete payment"}
             </Link>
           )}
           {isPaid && statusSlug === "active" && (

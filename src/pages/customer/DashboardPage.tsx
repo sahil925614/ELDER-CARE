@@ -20,6 +20,7 @@ import {
 import { CUSTOMER_NOTIFICATIONS_CHANGED, fetchCustomerDashboard } from "@/features/auth/customerAuth";
 import type { CustomerDashboard } from "@/features/auth/customerAuth";
 
+import { fetchPlanOffers, type PlanOffer } from "@/features/plan-enquiries/planEnquiryApi";
 import { Badge, PageHeading } from "./components/PortalUi";
 
 /* =========================================================
@@ -32,6 +33,14 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
+  const [offers, setOffers] = useState<PlanOffer[]>([]);
+
+  // Plans our care team arranged after an enquiry: the customer must read the terms and pay.
+  useEffect(() => {
+    let active = true;
+    void fetchPlanOffers().then((rows) => { if (active) setOffers(rows); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [revision]);
 
   useEffect(() => {
     let active = true;
@@ -118,6 +127,22 @@ export function DashboardPage() {
           </Link>
         }
       />
+
+      {offers.length > 0 && (
+        <section aria-label="Plans ready for payment" className="mb-6 rounded-[24px] border border-primary/30 bg-brand-50 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Action needed</p>
+              <h2 className="mt-1 text-xl font-semibold text-brand-900">Your plan is ready: review the terms and pay</h2>
+              <p className="mt-1 text-sm text-slate-600">{offers[0].plan_name} for {offers[0].elder_name} &middot; {offers[0].formatted_amount}{offers.length > 1 ? " (and " + (offers.length - 1) + " more)" : ""}</p>
+            </div>
+            <Link to={offers.length === 1 ? "/customer/plan-offers/" + offers[0].id : "/customer/plan-offers"} className="button-primary">
+              Review and pay
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
 
       {error && <div role="alert" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"><p>{error}</p><button type="button" disabled={loading} className="inline-flex items-center gap-2 font-semibold" onClick={() => { setLoading(true); setRevision((value) => value + 1); }}><RefreshCw size={15} aria-hidden="true" />Retry</button></div>}
 

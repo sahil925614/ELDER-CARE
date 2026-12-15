@@ -8,6 +8,7 @@ import {
 } from "@/features/plans/planCatalog";
 import { getCurrencyPreference } from "@/features/plans/currencyPreference";
 import { allowanceText } from "@/features/plans/pricing";
+import { planEnquiryPath, usePurchaseMode } from "@/features/plans/usePurchaseMode";
 import { usePlansPageContent } from "@/features/cms/plansPage";
 
 import {
@@ -25,7 +26,7 @@ import bannerImage from "@/assets/careplan.webp";
 import { PageHero, PageCta } from "./components/PageSections";
 
 import { ContentImage } from "./components/ContentImage";
-import { plans } from "./components/carePlans";
+import { PlanComparison } from "./components/PlanComparison";
 
 export function PlanDetailsPage({
   planName,
@@ -34,12 +35,14 @@ export function PlanDetailsPage({
 }) {
   const { planSlug } = useParams();
   const [catalogPlan, setCatalogPlan] = useState<PlanCatalogItem | null>(null);
+  const [allPlans, setAllPlans] = useState<PlanCatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [currency, setCurrency] = useState(getCurrencyPreference);
   const [params] = useSearchParams();
   // Banner and photo come from the plan itself, then the Care Plans page settings, then the built-in picture.
   const plansPage = usePlansPageContent(true);
+  const purchaseMode = usePurchaseMode();
 
   const preference = params.get("duration");
 
@@ -54,6 +57,7 @@ export function PlanDetailsPage({
           (item) => item.slug === (planSlug ?? planName?.toLowerCase()),
         );
         setCatalogPlan(selected ?? null);
+        setAllPlans(catalog.plans);
         setDuration((value) =>
           selected?.prices.some((price) => price.label === value)
             ? value
@@ -379,19 +383,25 @@ export function PlanDetailsPage({
                 <Link
                   to={
                     selectedPrice
-                      ? `/customer/checkout?plan=${encodeURIComponent(catalogPlan.slug)}&price=${selectedPrice.id}`
+                      ? purchaseMode === "direct"
+                        ? `/customer/checkout?plan=${encodeURIComponent(catalogPlan.slug)}&price=${selectedPrice.id}`
+                        : planEnquiryPath(catalogPlan.slug, selectedPrice.id)
                       : enquiry
                   }
                   className="button-primary mt-7 w-full justify-between"
                 >
                   {selectedPrice
-                    ? "Choose this plan"
+                    ? purchaseMode === "direct"
+                      ? "Choose this plan"
+                      : "Enquire now"
                     : "Enquire about this plan"}
                   <ArrowUpRight size={17} aria-hidden="true" />
                 </Link>
 
                 <p className="mt-4 text-center text-[10px] leading-5 text-slate-400">
-                  Select an elder and review your total before payment.
+                  {purchaseMode === "direct"
+                    ? "Select an elder and review your total before payment."
+                    : "Nothing is charged now. Our care team will call you first."}
                 </p>
               </div>
             </div>
@@ -431,55 +441,7 @@ export function PlanDetailsPage({
           OTHER PLANS
       ===================================================== */}
 
-      <section className="pb-12 pt-4">
-        <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14">
-          <div>
-            <p className="section-eyebrow">Continue exploring</p>
-
-            <h2 className="section-title">Compare another care plan.</h2>
-
-            <p className="mt-4 max-w-md text-sm leading-7 text-slate-500">
-              Every family needs a different level of support. Explore the other
-              plans before deciding what feels appropriate.
-            </p>
-
-            <Link to="/plans" className="text-link mt-6">
-              Compare all plans
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="border-t border-brand-100">
-            {plans
-              .filter((item) => item.name !== planName)
-              .map((item) => (
-                <Link
-                  key={item.name}
-                  to={"/plans/" + item.name.toLowerCase()}
-                  className="group flex items-center justify-between gap-6 border-b border-brand-100 py-6"
-                >
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">
-                      {item.label}
-                    </p>
-
-                    <h3 className="mt-2 text-lg font-semibold text-brand-900 transition-colors group-hover:text-primary">
-                      {item.name} Plan
-                    </h3>
-                  </div>
-
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-brand-100 text-primary transition-all group-hover:border-primary group-hover:bg-primary group-hover:text-white">
-                    <ArrowUpRight
-                      size={17}
-                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </Link>
-              ))}
-          </div>
-        </div>
-      </section>
+      <PlanComparison plans={allPlans} currentSlug={catalogPlan.slug} durationLabel={duration} purchaseMode={purchaseMode} />
 
       <PageCta />
     </>

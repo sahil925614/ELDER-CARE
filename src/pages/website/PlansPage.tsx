@@ -125,7 +125,7 @@ export function PlansPage() {
         )}
 
         <div
-          className="membership-grid mt-12"
+          className="membership-grid plans-page-grid mt-12"
           data-count={plans.length}
           role="region"
           aria-label="Care plans"

@@ -80,6 +80,7 @@ export interface CustomerSubscription {
   };
   status: { name: string; slug: string; color?: string | null };
   payment_status: string;
+  terms_url?: string | null;
   start_date?: string | null;
   end_date?: string | null;
   duration: {
@@ -121,6 +122,7 @@ export interface CustomerSubscription {
     paid_amount: number;
     balance_amount: number;
     formatted_total_amount: string;
+    terms_url?: string | null;
     status: string;
     payment_status: string;
   }>;
@@ -161,6 +163,7 @@ export interface CustomerInvoice {
   balance_amount: number;
   formatted_total_amount: string;
   formatted_balance_amount: string;
+  terms_url?: string | null;
   status: string;
   payment_status: string;
   items: Array<{

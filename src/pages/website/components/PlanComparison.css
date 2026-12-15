@@ -1,0 +1,44 @@
+/* Comparison of plans: each plan keeps its own accent, blended with the site colour, exactly like the plan cards. */
+.pc-col {
+  --accent: var(--primary-color, #147f79);
+  --plan: color-mix(in srgb, var(--accent) 86%, var(--primary-color, #147f79));
+  --tint: color-mix(in srgb, var(--plan) 9%, #fff);
+  --tint-strong: color-mix(in srgb, var(--plan) 20%, #fff);
+  --line: color-mix(in srgb, var(--plan) 18%, #e5e7eb);
+  --ink: color-mix(in srgb, var(--plan) 45%, #0f172a);
+}
+.pc-head { padding: 22px 12px 18px; text-align: center; border-top: 4px solid var(--plan); vertical-align: top; }
+.pc-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: var(--tint-strong); color: var(--ink); }
+.pc-pill[data-here="true"] { background: var(--plan); color: #fff; }
+.pc-pill[data-empty="true"] { visibility: hidden; }
+.pc-name { margin: 10px 0 0; font-size: 21px; font-weight: 600; line-height: 1.2; color: var(--plan); }
+.pc-price { margin: 10px 0 0; color: #1e293b; }
+.pc-price strong { font-size: 25px; font-weight: 700; color: var(--theme-dark, #0f3d3a); }
+.pc-price span { font-size: 14px; color: #475569; }
+.pc-bill { display: inline-block; margin-top: 8px; padding: 3px 11px; border-radius: 999px; background: var(--tint-strong); font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.pc-tick, .pc-dash { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 999px; flex-shrink: 0; }
+.pc-tick { background: var(--plan); color: #fff; }
+.pc-dash { background: #f1f5f9; color: #94a3b8; }
+.pc-tint { background: var(--tint); }
+
+/* phones: one card per plan, so nothing has to be scrolled sideways */
+.pc-card { border: 1px solid var(--line); border-radius: 22px; background: #fff; overflow: hidden; box-shadow: 0 14px 34px -28px color-mix(in srgb, var(--plan) 60%, #000); }
+.pc-card[data-here="true"] { border-color: var(--plan); box-shadow: 0 0 0 2px color-mix(in srgb, var(--plan) 35%, transparent); }
+.pc-card .pc-head { background: var(--tint); }
+.pc-list { margin: 0; padding: 6px 16px 6px; list-style: none; }
+.pc-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15.5px; line-height: 1.4; color: #1e293b; }
+.pc-list li:first-child { border-top: 0; }
+.pc-list small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.pc-list li[data-off="true"] { color: #94a3b8; }
+.pc-sub { margin: 0; padding: 12px 16px 4px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--plan); }
+.pc-benefits li { justify-content: flex-start; align-items: flex-start; }
+.pc-col .membership-cta { margin: 0; width: 100%; }
+.pc-card .pc-pill[data-empty="true"] { display: none; } .pc-card .pc-head { padding-top: 18px; }
+
+/* phones: the same swipe slider as the plan cards (next card peeks in). Only below the tablet width, so desktop keeps the table. */
+.pc-slider { display: none; }
+@media (max-width: 767.98px) {
+  .pc-slider { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 2px 20px; align-items: stretch; }
+  .pc-slider::-webkit-scrollbar { display: none; }
+  .pc-slider > .pc-card { flex: 0 0 86%; scroll-snap-align: center; display: flex; flex-direction: column; }
+}

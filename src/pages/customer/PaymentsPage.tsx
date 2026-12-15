@@ -89,9 +89,10 @@ export function PaymentsPage() {
   useEffect(() => {
     if (!invoiceParam || !invoices.length) return;
     const match = invoices.find((invoice) => String(invoice.id) === invoiceParam);
+    if (match?.terms_url) { navigate(match.terms_url, { replace: true }); return; }
     if (match) setSelectedInvoice(match);
     setParams((current) => { current.delete("invoice"); return current; }, { replace: true });
-  }, [invoiceParam, invoices, setParams]);
+  }, [invoiceParam, invoices, setParams, navigate]);
 
   const records = tab === "Invoices" ? invoices : payments;
   const statuses = tab === "Invoices"
@@ -496,12 +497,14 @@ function InvoiceModal({
   onClose: () => void;
   onPaid: () => void;
 }) {
+  const navigate = useNavigate();
   const [paying, setPaying] = useState(false);
   const [message, setMessage] = useState("");
   // Unpaid invoice: Pay now is the main action.
   const canPay = !["Paid", "Cancelled", "Refunded"].includes(invoice.payment_status);
 
   async function payInvoice() {
+    if (invoice.terms_url) { navigate(invoice.terms_url); return; }
     setPaying(true);
     setMessage("");
     try {
@@ -583,7 +586,7 @@ function InvoiceModal({
           className="button-primary disabled:opacity-50"
         >
           {paying ? <Loader2 className="animate-spin" size={16} /> : <CreditCard size={16} />}
-          Pay now
+          {invoice.terms_url ? "Review terms and pay" : "Pay now"}
         </button>
       )}
       </div>

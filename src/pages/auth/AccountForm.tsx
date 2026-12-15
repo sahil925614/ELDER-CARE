@@ -2,7 +2,7 @@ import loginImage from "@/assets/elder-care.webp";
 import registerImage from "@/assets/about-family.jpg";
 import resetImage from "@/assets/about-connection.jpg";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, ArrowUpRight, CircleAlert, CircleCheck } from "lucide-react";
 import { ApiError } from "@/services/api/client";
 import { PhoneInput } from "@/components/common/PhoneInput";
@@ -30,6 +30,7 @@ export function AccountForm({
   const [statusIsError, setStatusIsError] = useState(false);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const params = useParams();
   const [searchParams] = useSearchParams();
   const image = accountImages[mode];
@@ -89,7 +90,9 @@ export function AccountForm({
         email: String(data.get("email") || ""),
         password: String(data.get("password") || ""),
       });
-      navigate("/customer");
+      // Back to the page they were sent from (only pages inside the customer area).
+      const from = (location.state as { from?: unknown } | null)?.from;
+      navigate(typeof from === "string" && /^\/customer(\/|\?|$)/.test(from) ? from : "/customer");
     } catch (error) {
       setStatusIsError(true);
       setStatus(errorMessage(error));
