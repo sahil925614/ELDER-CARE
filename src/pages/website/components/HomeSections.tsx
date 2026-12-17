@@ -39,6 +39,24 @@ import {
 // import careImage from '@/assets/care-hero.png'
 import elderCare from "@/assets/elder-care.webp";
 
+// Writes the brand name the way the logo does: bold "MED" + lighter "indus", whatever case the admin typed.
+function BrandText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(med\s?indus)/i).map((part, index) =>
+        index % 2 === 1 ? (
+          <span key={index} className="brand-mark" aria-label="MEDindus">
+            <b>MED</b>
+            <i>indus</i>
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 function SectionHeading({
   label,
   title,
@@ -50,10 +68,10 @@ function SectionHeading({
 }) {
   return (
     <>
-      <p className="section-eyebrow">{label}</p>
-      <h2 className="section-title">{title}</h2>
+      <p className="section-eyebrow"><BrandText text={label} /></p>
+      <h2 className="section-title"><BrandText text={title} /></h2>
       {text && (
-        <p className="mt-5 max-w-2xl leading-7 text-slate-600">{text}</p>
+        <p className="mt-5 max-w-2xl leading-7 text-slate-600"><BrandText text={text} /></p>
       )}
     </>
   );
@@ -65,29 +83,8 @@ const plansDurationText = {
   help: "The price on every plan card updates for the period you choose.",
 };
 
-// "Who it's for" cards. This text is not managed from the admin panel yet.
-const audiences = [
-  {
-    icon: Globe,
-    title: "NRI sons and daughters",
-    text: "Living abroad and wanting a trusted team on the ground, with clear updates you can see from anywhere.",
-  },
-  {
-    icon: House,
-    title: "Seniors living independently",
-    text: "Parents who want to stay in their own home, with a safety net of regular check-ins and help on call.",
-  },
-  {
-    icon: Hospital,
-    title: "Recovering after hospital",
-    text: "Elders back home after surgery or a hospital stay who need nursing, physiotherapy and follow-ups.",
-  },
-  {
-    icon: Activity,
-    title: "Living with long-term conditions",
-    text: "Parents managing diabetes, blood pressure, heart or joint issues who need regular monitoring.",
-  },
-];
+// Icons for the "Who it's for" cards; the wording comes from the admin panel (Edit Home Page).
+const audienceIcons = [Globe, House, Hospital, Activity];
 
 // Services are hidden on the home page for now. Set to true to show them again.
 const showHomeServices: boolean = false;
@@ -95,6 +92,8 @@ const showHomeServices: boolean = false;
 export function HomeSections() {
   const { homePage } = useOutletContext<{ homePage: HomePageContent | null }>();
   const content = homePage?.sections ?? defaultHomeSections;
+  // A home page saved before this section existed falls back to the built-in wording.
+  const audience = content.audience ?? defaultHomeSections.audience;
   const careHighlights = content.highlights.items.map((item, index) => ({
     ...item,
     icon:
@@ -270,13 +269,22 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="section-space overflow-hidden bg-brand-50">
-        <div className="page-container">
-          <div className="grid items-center gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-20">
+      <section className="section-space relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-brand-50">
+        {/* Soft background shapes (decorative only) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -left-28 top-6 size-[340px] rounded-full bg-brand-100/70 blur-2xl" />
+          <div className="absolute -bottom-32 -left-20 size-[380px] rounded-full bg-brand-200/45 blur-3xl" />
+          <div className="absolute -right-24 -top-24 size-[360px] rounded-full bg-brand-100/80 blur-2xl" />
+          <div className="absolute bottom-10 right-[-60px] size-[260px] rounded-full bg-brand-100/50 blur-2xl" />
+          <div className="absolute right-8 top-10 hidden h-28 w-28 opacity-60 sm:block [background-image:radial-gradient(rgba(20,127,121,0.35)_1.6px,transparent_1.6px)] [background-size:16px_16px]" />
+          <div className="absolute bottom-12 left-10 hidden h-20 w-28 opacity-50 lg:block [background-image:radial-gradient(rgba(20,127,121,0.3)_1.6px,transparent_1.6px)] [background-size:16px_16px]" />
+        </div>
+        <div className="page-container relative">
+          <div className="grid items-stretch gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-20">
             {/* ==================================================
           LEFT — IMAGE
       =================================================== */}
-            <div className="relative">
+            <div className="relative lg:flex lg:flex-col">
               {/* Decorative shape behind image */}
               <div
                 aria-hidden="true"
@@ -289,7 +297,7 @@ export function HomeSections() {
               />
 
               {/* Image */}
-              <div className="relative overflow-hidden rounded-[32px] bg-white">
+              <div className="relative overflow-hidden rounded-[32px] bg-white shadow-[0_24px_60px_-30px_rgba(20,127,121,0.45)] lg:min-h-[420px] lg:flex-1">
                 <img
                   src={content.approach.image_url || elderCare}
                   loading="lazy"
@@ -301,7 +309,7 @@ export function HomeSections() {
                     )
                       event.currentTarget.src = elderCare;
                   }}
-                  className="aspect-[5/4] w-full object-cover object-[80%_center] transition-transform duration-700 hover:scale-[1.02]"
+                  className="aspect-[5/4] w-full object-cover object-[80%_center] transition-transform duration-700 hover:scale-[1.02] lg:object-[62%_center] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
                 />
 
                 {/* Very subtle image gradient */}
@@ -344,7 +352,7 @@ export function HomeSections() {
             {/* ==================================================
           RIGHT — CONTENT
       =================================================== */}
-            <div className="lg:pl-3">
+            <div className="lg:flex lg:flex-col lg:justify-center lg:pl-3">
               <SectionHeading {...content.approach} />
 
               <ol className="mt-8 space-y-4">
@@ -375,29 +383,26 @@ export function HomeSections() {
       <section className="section-space" aria-labelledby="audience-heading">
         <div className="page-container">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="section-eyebrow">Who it's for</p>
-            <h2 id="audience-heading" className="section-title">
-              Built for families who care from afar
-            </h2>
-            <p className="mt-5 leading-7 text-slate-600">
-              If any of these sound like your family, MEDindus was made for you.
-            </p>
+            <p className="section-eyebrow"><BrandText text={audience.label} /></p>
+            <h2 id="audience-heading" className="section-title"><BrandText text={audience.title} /></h2>
+            {audience.text && <p className="mt-5 leading-7 text-slate-600"><BrandText text={audience.text} /></p>}
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {audiences.map(({ icon: Icon, title, text }) => (
-              <article
-                key={title}
-                className="rounded-[20px] border border-brand-100 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(20,127,121,0.10)]"
-              >
-                <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-primary">
-                  <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 text-lg font-semibold leading-snug text-brand-900">
-                  {title}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{text}</p>
-              </article>
-            ))}
+            {audience.items.map(({ title, text }, index) => {
+              const Icon = audienceIcons[index] ?? Heart;
+              return (
+                <article
+                  key={index}
+                  className="rounded-[20px] border border-brand-100 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(20,127,121,0.10)]"
+                >
+                  <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-primary">
+                    <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-5 text-lg font-semibold leading-snug text-brand-900">{title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-slate-600">{text}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -719,7 +724,7 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="section-space">
+      <section className="section-space bg-brand-50">
         <div className="page-container">
           <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-20">
             <div>
@@ -744,7 +749,7 @@ export function HomeSections() {
       </section>
 
       <section
-        className="page-container"
+        className="page-container py-14 sm:py-20"
         aria-labelledby="home-account-heading"
       >
         <div className="overflow-hidden rounded-3xl border border-brand-100 bg-brand-50 sm:rounded-[28px]">
@@ -819,7 +824,7 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="section-space">
+      <section className="section-space bg-brand-50">
         <div className="page-container grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <SectionHeading {...content.faqs} />
@@ -831,7 +836,7 @@ export function HomeSections() {
             {content.faqs.items.map(({ question, answer }, index) => (
               <details
                 key={index}
-                className="group rounded-2xl border border-brand-100 bg-brand-50/50 px-6 py-5"
+                className="group rounded-2xl border border-brand-100 bg-white px-6 py-5 shadow-[0_8px_24px_-18px_rgba(20,127,121,0.35)]"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-brand-900 [&::-webkit-details-marker]:hidden">
                   {question}
@@ -850,7 +855,7 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="page-container pb-20">
+      <section className="page-container pb-20 pt-16 sm:pt-20">
         <div className="relative overflow-hidden rounded-[30px] bg-brand-700 text-white">
           {/* Subtle top highlight — no shapes/circles */}
           <div

@@ -1151,3 +1151,10 @@
 .customer-dark .plan-benefits > li {
   border-color: rgb(255 255 255 / 8%);
 }
+
+/* Brand name, matching the logo: same font and size throughout, teal "MED" + slate "indus". */
+.brand-mark { display: inline; white-space: nowrap; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.brand-mark b { font-weight: inherit; color: #147f79; }
+.brand-mark i { font-style: normal; font-weight: inherit; color: #52646d; }
+.text-white .brand-mark b, .brand-mark--light b { color: #8fe3dc; }
+.text-white .brand-mark i, .brand-mark--light i { color: #e3eef0; }

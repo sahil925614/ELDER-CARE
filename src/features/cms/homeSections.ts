@@ -18,6 +18,16 @@ export const defaultHomeSections = {
     ],
     button_label: 'Get to know us', button_url: '/about', button_note: 'Discover our approach to supporting elders and their families.',
   },
+  audience: {
+    label: "Who it's for", title: 'Built for families who care from afar',
+    text: 'If any of these sound like your family, MEDindus was made for you.',
+    items: [
+      { title: 'NRI sons and daughters', text: 'Living abroad and wanting a trusted team on the ground, with clear updates you can see from anywhere.' },
+      { title: 'Seniors living independently', text: 'Parents who want to stay in their own home, with a safety net of regular check-ins and help on call.' },
+      { title: 'Recovering after hospital', text: 'Elders back home after surgery or a hospital stay who need nursing, physiotherapy and follow-ups.' },
+      { title: 'Living with long-term conditions', text: 'Parents managing diabetes, blood pressure, heart or joint issues who need regular monitoring.' },
+    ],
+  },
   journey: {
     label: 'How it works', title: 'Your care journey, made simpler.', text: "From understanding your family's needs to staying connected with care, we keep every step clear and simple.",
     items: [
