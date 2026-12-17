@@ -25,6 +25,9 @@ function ProfessionalPhoto({ professional }: { professional: PublicProfessional 
   </div>;
 }
 
+// The "care disciplines" cards are hidden for now. Set to true to show them again.
+const showCareDisciplines: boolean = false
+
 export function DoctorsPage() {
   const { doctorsPage } = useOutletContext<{ doctorsPage: DoctorsPageContent | null }>();
   const sections = doctorsPage?.sections ?? defaultDoctorsSections;
@@ -47,7 +50,7 @@ export function DoctorsPage() {
   return <>
     <PageHero image={doctorsPage?.images.banner || bannerImage} imageFallback={bannerImage} imageAlt={sections.banner.image_alt}
       label={sections.banner.label} title={sections.banner.title} text={sections.banner.text}>
-      <a href={sections.banner.primary_url} className="button-primary">{sections.banner.primary_label} <ArrowUpRight size={18} aria-hidden="true" /></a>
+      <a href={showCareDisciplines ? sections.banner.primary_url : sections.banner.primary_url.replace('#care-disciplines', '#professional-directory')} className="button-primary">{sections.banner.primary_label} <ArrowUpRight size={18} aria-hidden="true" /></a>
       <CmsLink to={sections.banner.secondary_url} className="button-outline">{sections.banner.secondary_label}</CmsLink>
     </PageHero>
     <section className="grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
@@ -58,7 +61,7 @@ export function DoctorsPage() {
       <div><p className="section-eyebrow">{sections.introduction.label}</p><h2 className="section-title">{sections.introduction.title_line_1}<br />{sections.introduction.title_line_2}</h2>
         <p className="mt-5 leading-8 text-slate-600">{sections.introduction.paragraph_1}</p><p className="mt-4 leading-8 text-slate-600">{sections.introduction.paragraph_2}</p></div>
     </section>
-    <section id="care-disciplines" className="scroll-mt-28" aria-busy={directory.loading}>
+    {showCareDisciplines && <section id="care-disciplines" className="scroll-mt-28" aria-busy={directory.loading}>
       <p className="section-eyebrow">{sections.disciplines.label}</p><h2 className="section-title">{sections.disciplines.title}</h2>
       {directory.loading && <SiteLoader label={sections.disciplines.loading_text} />}
       {!directory.loading && (directory.error || !directory.types.length) && <div role="status" className="flex items-center gap-3 py-6 text-sm text-slate-600">
@@ -73,7 +76,7 @@ export function DoctorsPage() {
           <Link to={item.url} className="text-link mt-7">{sections.disciplines.explore_label} {item.title.toLowerCase()} <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </article>;
       })}</div>
-    </section>
+    </section>}
     <section id="professional-directory" className="my-16 scroll-mt-28 sm:my-20" aria-busy={directory.loading}>
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div><p className="section-eyebrow">{sections.directory.label}</p><h2 className="section-title max-w-xl">{sections.directory.title}</h2>
