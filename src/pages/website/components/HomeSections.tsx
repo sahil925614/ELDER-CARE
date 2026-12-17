@@ -89,6 +89,9 @@ const audiences = [
   },
 ];
 
+// Services are hidden on the home page for now. Set to true to show them again.
+const showHomeServices: boolean = false;
+
 export function HomeSections() {
   const { homePage } = useOutletContext<{ homePage: HomePageContent | null }>();
   const content = homePage?.sections ?? defaultHomeSections;
@@ -344,82 +347,26 @@ export function HomeSections() {
             <div className="lg:pl-3">
               <SectionHeading {...content.approach} />
 
-              {/* ==================================================
-            BENEFITS
-        =================================================== */}
-              <div className="mt-9 divide-y divide-brand-100 border-y border-brand-100">
-                {/* Benefit 01 */}
-                <div className="group flex gap-5 py-5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-xs font-semibold text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                    01
-                  </span>
-
-                  <div>
-                    <h3 className="text-sm font-semibold text-brand-900">
-                      {content.approach.items[0].title}
-                    </h3>
-
-                    <p className="mt-1.5 text-sm leading-6 text-slate-500">
-                      {content.approach.items[0].text}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Benefit 02 */}
-                <div className="group flex gap-5 py-5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-xs font-semibold text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                    02
-                  </span>
-
-                  <div>
-                    <h3 className="text-sm font-semibold text-brand-900">
-                      {content.approach.items[1].title}
-                    </h3>
-
-                    <p className="mt-1.5 text-sm leading-6 text-slate-500">
-                      {content.approach.items[1].text}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Benefit 03 */}
-                <div className="group flex gap-5 py-5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-xs font-semibold text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                    03
-                  </span>
-
-                  <div>
-                    <h3 className="text-sm font-semibold text-brand-900">
-                      {content.approach.items[2].title}
-                    </h3>
-
-                    <p className="mt-1.5 text-sm leading-6 text-slate-500">
-                      {content.approach.items[2].text}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* ==================================================
-            CTA
-        =================================================== */}
-              <div className="mt-8 flex flex-wrap items-center gap-6">
-                <Link
-                  to={content.approach.button_url}
-                  className="button-primary group"
-                >
-                  {content.approach.button_label}
-                  <ArrowUpRight
-                    size={17}
-                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <p className="max-w-[220px] text-xs leading-5 text-slate-500">
-                  {content.approach.button_note}
-                </p>
-              </div>
+              <ol className="mt-8 space-y-4">
+                {content.approach.items.map((item, index) => (
+                  <li
+                    key={index}
+                    className="group flex gap-4 rounded-[20px] border border-brand-100 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(20,127,121,0.10)]"
+                  >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-sm font-semibold text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3 className="text-base font-semibold text-brand-900">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                        {item.text}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>
@@ -455,26 +402,28 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="section-space">
-        <div className="page-container">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-xl">
-              <SectionHeading {...content.services} />
+      {showHomeServices && (
+        <section className="section-space">
+          <div className="page-container">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div className="max-w-xl">
+                <SectionHeading {...content.services} />
+              </div>
+              <Link to={content.services.button_url} className="text-link">
+                {content.services.button_label} <ArrowUpRight size={18} />
+              </Link>
             </div>
-            <Link to={content.services.button_url} className="text-link">
-              {content.services.button_label} <ArrowUpRight size={18} />
-            </Link>
+            {/* Loader only on the first load; background refreshes keep the cards. */}
+            {servicesLoading && !services.length && <SiteLoader label="Loading services..." className="mt-10" />}
+            {!servicesLoading && !services.length && (
+              <p role="status" className="mt-10 text-sm text-slate-600">
+                {servicesError || "No services are currently available."}
+              </p>
+            )}
+            {services.length > 0 && <HomeServicesSlider services={services} itemLabel={content.services.item_label} />}
           </div>
-          {/* Loader only on the first load; background refreshes keep the cards. */}
-          {servicesLoading && !services.length && <SiteLoader label="Loading services..." className="mt-10" />}
-          {!servicesLoading && !services.length && (
-            <p role="status" className="mt-10 text-sm text-slate-600">
-              {servicesError || "No services are currently available."}
-            </p>
-          )}
-          {services.length > 0 && <HomeServicesSlider services={services} itemLabel={content.services.item_label} />}
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="section-space bg-brand-50">
         <div className="page-container">
