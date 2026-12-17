@@ -32,6 +32,9 @@ import {
   CalendarCheck,
   MessageCircle,
   Search,
+  Globe,
+  Hospital,
+  Activity,
 } from "lucide-react";
 // import careImage from '@/assets/care-hero.png'
 import elderCare from "@/assets/elder-care.webp";
@@ -61,6 +64,30 @@ const plansDurationText = {
   label: "Billing period",
   help: "The price on every plan card updates for the period you choose.",
 };
+
+// "Who it's for" cards. This text is not managed from the admin panel yet.
+const audiences = [
+  {
+    icon: Globe,
+    title: "NRI sons and daughters",
+    text: "Living abroad and wanting a trusted team on the ground, with clear updates you can see from anywhere.",
+  },
+  {
+    icon: House,
+    title: "Seniors living independently",
+    text: "Parents who want to stay in their own home, with a safety net of regular check-ins and help on call.",
+  },
+  {
+    icon: Hospital,
+    title: "Recovering after hospital",
+    text: "Elders back home after surgery or a hospital stay who need nursing, physiotherapy and follow-ups.",
+  },
+  {
+    icon: Activity,
+    title: "Living with long-term conditions",
+    text: "Parents managing diabetes, blood pressure, heart or joint issues who need regular monitoring.",
+  },
+];
 
 export function HomeSections() {
   const { homePage } = useOutletContext<{ homePage: HomePageContent | null }>();
@@ -240,27 +267,6 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="section-space">
-        <div className="page-container">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-xl">
-              <SectionHeading {...content.services} />
-            </div>
-            <Link to={content.services.button_url} className="text-link">
-              {content.services.button_label} <ArrowUpRight size={18} />
-            </Link>
-          </div>
-          {/* Loader only on the first load; background refreshes keep the cards. */}
-          {servicesLoading && !services.length && <SiteLoader label="Loading services..." className="mt-10" />}
-          {!servicesLoading && !services.length && (
-            <p role="status" className="mt-10 text-sm text-slate-600">
-              {servicesError || "No services are currently available."}
-            </p>
-          )}
-          {services.length > 0 && <HomeServicesSlider services={services} itemLabel={content.services.item_label} />}
-        </div>
-      </section>
-
       <section className="section-space overflow-hidden bg-brand-50">
         <div className="page-container">
           <div className="grid items-center gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-20">
@@ -414,6 +420,159 @@ export function HomeSections() {
                   {content.approach.button_note}
                 </p>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section-space" aria-labelledby="audience-heading">
+        <div className="page-container">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="section-eyebrow">Who it's for</p>
+            <h2 id="audience-heading" className="section-title">
+              Built for families who care from afar
+            </h2>
+            <p className="mt-5 leading-7 text-slate-600">
+              If any of these sound like your family, MEDindus was made for you.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {audiences.map(({ icon: Icon, title, text }) => (
+              <article
+                key={title}
+                className="rounded-[20px] border border-brand-100 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(20,127,121,0.10)]"
+              >
+                <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-primary">
+                  <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold leading-snug text-brand-900">
+                  {title}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600">{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-space">
+        <div className="page-container">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-xl">
+              <SectionHeading {...content.services} />
+            </div>
+            <Link to={content.services.button_url} className="text-link">
+              {content.services.button_label} <ArrowUpRight size={18} />
+            </Link>
+          </div>
+          {/* Loader only on the first load; background refreshes keep the cards. */}
+          {servicesLoading && !services.length && <SiteLoader label="Loading services..." className="mt-10" />}
+          {!servicesLoading && !services.length && (
+            <p role="status" className="mt-10 text-sm text-slate-600">
+              {servicesError || "No services are currently available."}
+            </p>
+          )}
+          {services.length > 0 && <HomeServicesSlider services={services} itemLabel={content.services.item_label} />}
+        </div>
+      </section>
+
+      <section className="section-space bg-brand-50">
+        <div className="page-container">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-xl">
+              <SectionHeading {...content.plans} />
+            </div>
+
+            <div className="flex flex-col gap-5 lg:items-end">
+              {planDurations.length > 0 && (
+                <div className="lg:flex lg:max-w-sm lg:flex-col lg:items-end lg:text-right">
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                    {plansDurationText.label}
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="Preferred subscription duration"
+                    className="membership-period"
+                  >
+                    {planDurations.map((value) => (
+                      <button
+                        type="button"
+                        key={value}
+                        aria-pressed={selectedDuration === value}
+                        onClick={() => setPreferredDuration(value)}
+                      >
+                        {periodLabel(value)}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-xs leading-5 text-slate-500">
+                    {plansDurationText.help}
+                  </p>
+                </div>
+              )}
+
+              <Link
+                to={content.plans.button_url}
+                className="group inline-flex w-fit items-center gap-2 text-sm font-semibold text-primary"
+              >
+                {content.plans.button_label}
+                <ArrowUpRight
+                  size={17}
+                  className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-12">
+            {/* Loader only on the first load; background refreshes keep the cards. */}
+            {plansLoading && !dynamicPlans.length && <SiteLoader label="Loading care plans..." />}
+            {!plansLoading && !dynamicPlans.length && (
+              <p role="status" className="rounded-[24px] border border-brand-100 bg-white p-7 text-sm text-slate-600">
+                {plansError || "No care plans are currently available."}
+              </p>
+            )}
+            <div className="membership-grid" data-count={dynamicPlans.length} role="region" aria-label="Care plans">
+              {dynamicPlans.map((plan) => (
+                <MembershipPlanCard
+                  key={plan.id}
+                  plan={plan}
+                  price={plan.prices.find((price) => price.duration_months === selectedDuration) ?? plan.prices[0]}
+                  popularLabel="Most popular"
+                  chooseLabel={content.plans.choose_label}
+                />
+              ))}
+            </div>
+
+            <div className="mt-10 flex flex-col gap-5 rounded-[28px] border border-brand-100 bg-white px-7 py-6 sm:px-9 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+              <div className="flex items-start gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-primary">
+                  <HeartHandshake
+                    size={19}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                </span>
+
+                <div>
+                  <p className="text-sm font-semibold text-brand-900">
+                    {content.plans.help_title}
+                  </p>
+
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    {content.plans.help_text}
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                to={content.plans.help_url}
+                className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-900"
+              >
+                {content.plans.help_label}
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>
@@ -607,108 +766,6 @@ export function HomeSections() {
                 <ArrowUpRight size={14} strokeWidth={1.8} aria-hidden="true" />
               </span>
             </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-space bg-brand-50">
-        <div className="page-container">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl">
-              <SectionHeading {...content.plans} />
-            </div>
-
-            <div className="flex flex-col gap-5 lg:items-end">
-              {planDurations.length > 0 && (
-                <div className="lg:flex lg:max-w-sm lg:flex-col lg:items-end lg:text-right">
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                    {plansDurationText.label}
-                  </p>
-                  <div
-                    role="group"
-                    aria-label="Preferred subscription duration"
-                    className="membership-period"
-                  >
-                    {planDurations.map((value) => (
-                      <button
-                        type="button"
-                        key={value}
-                        aria-pressed={selectedDuration === value}
-                        onClick={() => setPreferredDuration(value)}
-                      >
-                        {periodLabel(value)}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-3 text-xs leading-5 text-slate-500">
-                    {plansDurationText.help}
-                  </p>
-                </div>
-              )}
-
-              <Link
-                to={content.plans.button_url}
-                className="group inline-flex w-fit items-center gap-2 text-sm font-semibold text-primary"
-              >
-                {content.plans.button_label}
-                <ArrowUpRight
-                  size={17}
-                  className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-12">
-            {/* Loader only on the first load; background refreshes keep the cards. */}
-            {plansLoading && !dynamicPlans.length && <SiteLoader label="Loading care plans..." />}
-            {!plansLoading && !dynamicPlans.length && (
-              <p role="status" className="rounded-[24px] border border-brand-100 bg-white p-7 text-sm text-slate-600">
-                {plansError || "No care plans are currently available."}
-              </p>
-            )}
-            <div className="membership-grid" data-count={dynamicPlans.length} role="region" aria-label="Care plans">
-              {dynamicPlans.map((plan) => (
-                <MembershipPlanCard
-                  key={plan.id}
-                  plan={plan}
-                  price={plan.prices.find((price) => price.duration_months === selectedDuration) ?? plan.prices[0]}
-                  popularLabel="Most popular"
-                  chooseLabel={content.plans.choose_label}
-                />
-              ))}
-            </div>
-
-            <div className="mt-10 flex flex-col gap-5 rounded-[28px] border border-brand-100 bg-white px-7 py-6 sm:px-9 lg:flex-row lg:items-center lg:justify-between lg:px-10">
-              <div className="flex items-start gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-primary">
-                  <HeartHandshake
-                    size={19}
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </span>
-
-                <div>
-                  <p className="text-sm font-semibold text-brand-900">
-                    {content.plans.help_title}
-                  </p>
-
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
-                    {content.plans.help_text}
-                  </p>
-                </div>
-              </div>
-
-              <Link
-                to={content.plans.help_url}
-                className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-900"
-              >
-                {content.plans.help_label}
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
           </div>
         </div>
       </section>
