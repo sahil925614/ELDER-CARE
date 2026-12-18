@@ -1,3 +1,4 @@
+import { getCurrencyPreference } from "@/features/plans/currencyPreference";
 import { apiRequest } from "@/services/api/client";
 import { env } from "@/config/env";
 import {
@@ -94,6 +95,7 @@ export interface CustomerSubscription {
     discount_amount: number;
     tax_amount: number;
     final_amount: number;
+    currency?: string;
     formatted_final_amount: string;
   };
   auto_renew: boolean;
@@ -514,7 +516,7 @@ export async function requestCustomerAddon(payload: {
 }) {
   return apiRequest<{ message: string; order: CustomerAddonOrder }>("customer/add-ons", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ currency: getCurrencyPreference(), ...payload }),
   });
 }
 

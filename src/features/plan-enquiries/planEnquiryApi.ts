@@ -5,6 +5,7 @@ export type ContactTime = keyof typeof CONTACT_TIMES;
 
 export interface PlanEnquiryPayload {
   request_id: string;
+  currency?: 'INR' | 'USD';
   subscription_plan_id: number | null;
   subscription_plan_price_id: number | null;
   name: string;

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { defaultPlanEnquirySections, type PlanEnquiryPageContent } from '@/features/cms/planEnquiryPage';
 import { PlanEnquiryForm } from '@/features/plan-enquiries/PlanEnquiryForm';
+import { getCurrencyPreference } from '@/features/plans/currencyPreference';
 import { fetchPlanCatalog, type PlanCatalogItem } from '@/features/plans/planCatalog';
 
 const stepIcons = [PhoneCall, CalendarCheck, ShieldCheck, CreditCard];
@@ -21,7 +22,7 @@ export function PlanEnquiryPage() {
 
   useEffect(() => {
     let active = true;
-    void fetchPlanCatalog().then((catalog) => {
+    void fetchPlanCatalog(getCurrencyPreference()).then((catalog) => {
       if (!active) return;
       setPlans(catalog.plans);
       const slug = params.get('plan');
@@ -34,6 +35,16 @@ export function PlanEnquiryPage() {
     return () => { active = false; };
   // The address decides the starting choice once; later changes are the visitor's own.
   // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Prices follow the currency chosen in the website header, and the enquiry is sent in that currency.
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      void fetchPlanCatalog(getCurrencyPreference()).then((catalog) => { if (active) setPlans(catalog.plans); }).catch(() => undefined);
+    };
+    window.addEventListener('elder-care-currency-changed', refresh);
+    return () => { active = false; window.removeEventListener('elder-care-currency-changed', refresh); };
   }, []);
 
   useEffect(() => { document.title = 'Plan enquiry | Elder Care'; }, []);

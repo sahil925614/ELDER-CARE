@@ -391,9 +391,9 @@ function SubscriptionCard({
             Billing summary
           </h3>
           <div className="mt-4 space-y-3">
-            <InfoRow label="Plan amount" value={money(subscription.amounts.paid_amount)} />
-            <InfoRow label="Discount" value={money(subscription.amounts.discount_amount)} />
-            <InfoRow label="Tax" value={money(subscription.amounts.tax_amount)} />
+            <InfoRow label="Plan amount" value={money(subscription.amounts.paid_amount, subscription.amounts.currency)} />
+            <InfoRow label="Discount" value={money(subscription.amounts.discount_amount, subscription.amounts.currency)} />
+            <InfoRow label="Tax" value={money(subscription.amounts.tax_amount, subscription.amounts.currency)} />
             <div className="border-t border-brand-100 pt-3">
               <InfoRow
                 label="Final amount"
@@ -850,10 +850,10 @@ function PlanDetail({
   );
 }
 
-function money(amount: number) {
-  return new Intl.NumberFormat("en-IN", {
+function money(amount: number, currency = "INR") {
+  return new Intl.NumberFormat(currency === "USD" ? "en-US" : "en-IN", {
     style: "currency",
-    currency: "INR",
+    currency,
     maximumFractionDigits: 0,
   }).format(amount);
 }

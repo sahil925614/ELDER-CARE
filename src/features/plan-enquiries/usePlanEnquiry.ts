@@ -1,3 +1,4 @@
+import { getCurrencyPreference } from '@/features/plans/currencyPreference';
 import { useRef, useState, type FormEvent } from 'react';
 import { ApiError } from '@/services/api/client';
 import { CONTACT_TIMES, submitPlanEnquiry, type ContactTime, type PlanEnquiryPayload } from './planEnquiryApi';
@@ -27,7 +28,7 @@ export function usePlanEnquiry(selection: { planId: number | null; priceId: numb
     const age = Number(text('elder_age'));
     const time = text('preferred_contact_time');
     const content: Omit<PlanEnquiryPayload, 'request_id'> = {
-      subscription_plan_id: selection.planId, subscription_plan_price_id: selection.priceId,
+      subscription_plan_id: selection.planId, subscription_plan_price_id: selection.priceId, currency: getCurrencyPreference(),
       name: text('name'), email: text('email').toLowerCase(), phone: text('phone'),
       preferred_contact_time: time in CONTACT_TIMES ? (time as ContactTime) : '', preferred_start_date: text('preferred_start_date'),
       relationship: text('relationship'), elder_name: text('elder_name'), elder_age: Number.isFinite(age) && age > 0 ? age : null, elder_gender: text('elder_gender'),
